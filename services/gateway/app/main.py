@@ -32,6 +32,7 @@ from .config import settings
 from .jobs import SQLiteJobStore
 from .registry import build_default_registry
 from .validation import MediaValidationError, validate_image_bytes, validate_video_bytes
+from .video_runner import run_video_job
 
 REGISTRY: Dict[ModelId, ModelRegistryEntry] = build_default_registry(settings)
 ARTIFACTS = LocalArtifactStore(settings.artifact_dir, ttl_seconds=settings.artifact_ttl_seconds)
@@ -339,6 +340,18 @@ async def infer_video(
     job = JOBS.create_job(
         model_ids=[m.value for m in selected_ids],
         sampled_fps=settings.video_sampled_fps,
+    )
+    asyncio.create_task(
+        run_video_job(
+            job_id=job.job_id,
+            video_bytes=raw,
+            selected_ids=selected_ids,
+            registry=REGISTRY,
+            job_store=JOBS,
+            sampled_fps=settings.video_sampled_fps,
+            max_frames=12,
+            timeout_seconds=settings.image_deadline_seconds,
+        )
     )
     return JSONResponse(
         status_code=202,

@@ -57,8 +57,11 @@ def test_sqlite_job_lifecycle_and_restart_recovery(tmp_path):
 
 
 def test_video_endpoint_202_queue_limit_and_409_results(tmp_path, monkeypatch):
+    from unittest.mock import AsyncMock
+
     store = SQLiteJobStore(tmp_path / "jobs.sqlite3")
     monkeypatch.setattr(gw_main, "JOBS", store)
+    monkeypatch.setattr(gw_main, "run_video_job", AsyncMock())
     client = TestClient(gw_main.app)
 
     r1 = client.post(
