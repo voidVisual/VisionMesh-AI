@@ -137,8 +137,9 @@ function renderResults(payload) {
   lastPayload = payload;
   document.getElementById("resultsCard").hidden = false;
   const pill = document.getElementById("resultStatusPill");
+  const isOk = ["ok", "COMPLETED"].includes(payload.status);
   pill.textContent = String(payload.status || "ok").toUpperCase();
-  pill.className = payload.status === "ok" ? "pill ok" : "pill err";
+  pill.className = isOk ? "pill ok" : "pill err";
   document.getElementById("totalLatency").textContent = payload.total_latency_ms != null ? `${payload.total_latency_ms} ms total` : "";
   document.getElementById("rawJson").textContent = JSON.stringify(payload, null, 2);
 

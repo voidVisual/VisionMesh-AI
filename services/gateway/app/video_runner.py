@@ -170,8 +170,14 @@ async def run_video_job(
                         slot["frames_ok"] += 1
                         slot["model_version"] = res["model_version"]
                         slot["device"] = res["device"]
-                        # Keep middle-frame (or latest non-empty) annotated preview & predictions
-                        if f_idx == mid_frame_idx or slot["artifact_id"] is None:
+                        # Prefer the richest / highest-confidence frame for preview
+                        frame_score = sum(
+                            float(p.get("score", 0.0))
+                            for p in (res["predictions"] or [])
+                            if isinstance(p, dict)
+                        )
+                        if slot["artifact_id"] is None or frame_score > slot.get("best_score", -1.0):
+                            slot["best_score"] = frame_score
                             slot["artifact_id"] = res["artifact_id"]
                             slot["predictions"] = res["predictions"]
                     else:

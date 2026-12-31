@@ -128,21 +128,24 @@ class UltralyticsPoseEstimator:
 
 
 def render_pose_overlay(image: Image.Image, preds: List[PosePrediction]) -> bytes:
-    """Render person bounding boxes, keypoints, and skeleton edges to JPEG."""
+    """Render resolution-scaled person boxes, thick skeleton edges, and ringed keypoints."""
     canvas = image.convert("RGB").copy()
     draw = ImageDraw.Draw(canvas)
+    w, h = canvas.size
+    stroke = max(3, int(min(w, h) * 0.006))
+    kp_r = max(5, int(min(w, h) * 0.009))
     for pred in preds:
         x1, y1, x2, y2 = pred.bbox_xyxy
-        draw.rectangle([x1, y1, x2, y2], outline=(0, 143, 57), width=2)
+        draw.rectangle([x1, y1, x2, y2], outline=(0, 175, 85), width=stroke)
         kps = pred.keypoints
         for a, b in COCO_SKELETON_EDGES:
             if a < len(kps) and b < len(kps) and kps[a].conf >= 0.3 and kps[b].conf >= 0.3:
-                draw.line([(kps[a].x, kps[a].y), (kps[b].x, kps[b].y)], fill=(0, 143, 57), width=2)
+                draw.line([(kps[a].x, kps[a].y), (kps[b].x, kps[b].y)], fill=(0, 200, 100), width=stroke)
         for kp in kps:
             if kp.conf >= 0.3:
-                draw.ellipse([kp.x - 3, kp.y - 3, kp.x + 3, kp.y + 3], fill=(0, 80, 255))
+                draw.ellipse([kp.x - kp_r, kp.y - kp_r, kp.x + kp_r, kp.y + kp_r], fill=(0, 95, 255), outline=(255, 255, 255), width=2)
     buf = io.BytesIO()
-    canvas.save(buf, format="JPEG", quality=90)
+    canvas.save(buf, format="JPEG", quality=93)
     return buf.getvalue()
 
 

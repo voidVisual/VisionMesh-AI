@@ -84,19 +84,36 @@ class UltralyticsSegmenter:
 
 
 def render_segmentation_overlay(image: Image.Image, preds: List[SegmentationPrediction]) -> bytes:
-    """Render semi-transparent instance mask polygons and boxes to JPEG."""
+    """Render high-contrast semi-transparent instance masks, boxes, and label pills."""
     base = image.convert("RGBA")
     overlay = Image.new("RGBA", base.size, (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
+    w, h = base.size
+    stroke = max(3, int(min(w, h) * 0.006))
+    font_size = max(14, int(min(w, h) * 0.028))
+    try:
+        from PIL import ImageFont
+        font = ImageFont.load_default(size=font_size)
+    except Exception:
+        font = None
+
     for pred in preds:
         if len(pred.mask_polygon) >= 3:
-            draw.polygon(pred.mask_polygon, fill=(0, 80, 255, 64), outline=(0, 80, 255, 220))
+            draw.polygon(pred.mask_polygon, fill=(0, 95, 255, 96), outline=(0, 200, 120, 240))
         x1, y1, x2, y2 = pred.bbox_xyxy
-        draw.rectangle([x1, y1, x2, y2], outline=(0, 143, 57, 220), width=2)
-        draw.text((x1 + 4, max(0.0, y1 - 12)), f"{pred.label} {pred.score:.2f}", fill=(0, 80, 255, 255))
+        draw.rectangle([x1, y1, x2, y2], outline=(0, 185, 90, 255), width=stroke)
+        label = f"{pred.label} {pred.score:.2f}"
+        if font is not None:
+            tb = draw.textbbox((x1, y1), label, font=font)
+            tw, th = tb[2] - tb[0], tb[3] - tb[1]
+        else:
+            tw, th = len(label) * 7, 14
+        top = max(0.0, y1 - th - 10)
+        draw.rectangle([x1, top, x1 + tw + 12, top + th + 8], fill=(0, 150, 75, 255))
+        draw.text((x1 + 6, top + 3), label, fill=(255, 255, 255, 255), font=font)
     combined = Image.alpha_composite(base, overlay).convert("RGB")
     buf = io.BytesIO()
-    combined.save(buf, format="JPEG", quality=90)
+    combined.save(buf, format="JPEG", quality=93)
     return buf.getvalue()
 
 

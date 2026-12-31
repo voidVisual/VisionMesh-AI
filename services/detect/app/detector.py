@@ -80,15 +80,32 @@ class UltralyticsDetector:
 
 
 def render_detection_overlay(image: Image.Image, preds: List[DetectionPrediction]) -> bytes:
-    """Render clean bounding-box annotations to JPEG bytes."""
+    """Render high-contrast resolution-scaled bounding boxes and label pills."""
     canvas = image.convert("RGB").copy()
     draw = ImageDraw.Draw(canvas)
+    w, h = canvas.size
+    stroke = max(3, int(min(w, h) * 0.006))
+    font_size = max(14, int(min(w, h) * 0.028))
+    try:
+        from PIL import ImageFont
+        font = ImageFont.load_default(size=font_size)
+    except Exception:
+        font = None
+
     for pred in preds:
         x1, y1, x2, y2 = pred.bbox_xyxy
-        draw.rectangle([x1, y1, x2, y2], outline=(0, 80, 255), width=2)
-        draw.text((x1 + 4, max(0.0, y1 - 12)), f"{pred.label} {pred.score:.2f}", fill=(0, 80, 255))
+        draw.rectangle([x1, y1, x2, y2], outline=(0, 95, 255), width=stroke)
+        label = f"{pred.label} {pred.score:.2f}"
+        if font is not None:
+            tb = draw.textbbox((x1, y1), label, font=font)
+            tw, th = tb[2] - tb[0], tb[3] - tb[1]
+        else:
+            tw, th = len(label) * 7, 14
+        top = max(0.0, y1 - th - 10)
+        draw.rectangle([x1, top, x1 + tw + 12, top + th + 8], fill=(0, 95, 255))
+        draw.text((x1 + 6, top + 3), label, fill=(255, 255, 255), font=font)
     buf = io.BytesIO()
-    canvas.save(buf, format="JPEG", quality=90)
+    canvas.save(buf, format="JPEG", quality=93)
     return buf.getvalue()
 
 
