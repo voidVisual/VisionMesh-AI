@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import time
+from contextlib import asynccontextmanager
 from typing import Optional
 
 from fastapi import FastAPI, File, Form, UploadFile
@@ -12,12 +13,6 @@ from visionmesh_schemas import HealthLiveResponse, HealthReadyResponse
 from .config import settings
 from .detector import DetectorBackend, UltralyticsDetector, save_artifact_bytes
 
-app = FastAPI(
-    title="VisionMesh AI — Detection Service",
-    version="0.2.0",
-    description="Independent object detection microservice (yolo11n.pt).",
-)
-
 _DETECTOR: Optional[DetectorBackend] = None
 
 
@@ -27,20 +22,27 @@ def set_detector(backend: Optional[DetectorBackend]) -> None:
     _DETECTOR = backend
 
 
-@app.on_event("startup")
-def _load_model_on_startup() -> None:
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
     global _DETECTOR
-    if _DETECTOR is not None:
-        return
-    try:
-        _DETECTOR = UltralyticsDetector(
-            weight_path=settings.weight_path,
-            imgsz=settings.imgsz,
-            device=settings.device,
-        )
-    except Exception:
-        # Readiness probe reports not_ready cleanly if weights/package missing
-        _DETECTOR = None
+    if _DETECTOR is None:
+        try:
+            _DETECTOR = UltralyticsDetector(
+                weight_path=settings.weight_path,
+                imgsz=settings.imgsz,
+                device=settings.device,
+            )
+        except Exception:
+            _DETECTOR = None
+    yield
+
+
+app = FastAPI(
+    title="VisionMesh AI — Detection Service",
+    version="0.3.0",
+    description="Independent object detection microservice (yolo11n.pt).",
+    lifespan=lifespan,
+)
 
 
 @app.get("/health/live", response_model=HealthLiveResponse)

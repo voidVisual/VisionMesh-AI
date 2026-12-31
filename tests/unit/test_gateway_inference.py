@@ -122,3 +122,41 @@ def test_inference_returns_503_when_all_services_unavailable():
 def test_artifact_endpoint_404_on_missing():
     resp = client.get("/api/v1/artifacts/nonexistent_123456")
     assert resp.status_code == 404
+
+
+def test_three_model_fanout_partial_success_on_http_500():
+    """VM-012: 3 tasks invoked concurrently; segmentation 500 preserves detect & pose."""
+    bus_bytes = (FIXTURES / "bus.jpg").read_bytes()
+    called_urls = []
+
+    async def fake_post(url, **kwargs):
+        url_str = str(url)
+        called_urls.append(url_str)
+        if "segmentation" in url_str:
+            return httpx.Response(500, json={"error": "boom"})
+        return httpx.Response(
+            200,
+            json={
+                "model_version": "yolo11n.pt",
+                "device": "cpu",
+                "latency_ms": 55.0,
+                "predictions": [],
+                "artifact_id": "art_ok",
+            },
+        )
+
+    with patch.object(httpx.AsyncClient, "post", new=AsyncMock(side_effect=fake_post)):
+        resp = client.post(
+            "/api/v1/inference/image",
+            files={"file": ("bus.jpg", bus_bytes, "image/jpeg")},
+            data={"models": "detect,segmentation,pose"},
+        )
+    assert resp.status_code == 200
+    assert len(called_urls) == 3
+    body = resp.json()
+    assert body["status"] == "partial"
+    assert body["results"]["detect"]["status"] == "ok"
+    assert body["results"]["pose"]["status"] == "ok"
+    assert body["results"]["segmentation"]["status"] == "error"
+    assert body["results"]["segmentation"]["error"]["code"] == "SERVICE_HTTP_500"
+    assert body["results"]["segmentation"]["error"]["retryable"] is True

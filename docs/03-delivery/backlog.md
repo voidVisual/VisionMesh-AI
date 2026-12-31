@@ -13,9 +13,9 @@ Proposed work derived from PRD. P0 is subject to scope approval. No item is Done
 | VM-007 | S2 | P0 | Detection service and artifact | FR-010,015–017,022 | Done |
 | VM-008 | S2 | P0 | Registry and gateway detection route | FR-018–019 | Done |
 | VM-009 | S2 | P0 | Upload/result UI slice | FR-001,006,009,022,025 | In progress |
-| VM-010 | S3 | P0 | Segmentation service | FR-011,015–017,022 | Not started |
-| VM-011 | S3 | P0 | Pose service | FR-012,015–017,022 | Not started |
-| VM-012 | S3 | P0 | Concurrent fan-out, aggregation and partial failure | FR-020–021,028–029; NFR-003–006 | Not started |
+| VM-010 | S3 | P0 | Segmentation service | FR-011,015–017,022 | Done |
+| VM-011 | S3 | P0 | Pose service | FR-012,015–017,022 | Done |
+| VM-012 | S3 | P0 | Concurrent fan-out, aggregation and partial failure | FR-020–021,028–029; NFR-003–006 | Done |
 | VM-013 | S4 | P0 | Classification service | FR-013,015–017,022 | Not started |
 | VM-014 | S4 | P0 | OBB service and rotated visualization | FR-014,015–017,022 | Not started |
 | VM-015 | S4 | P0 | Five-model registry and health UI | FR-019,026,035 | Not started |

@@ -56,16 +56,28 @@ services:
       - visionmesh-internal
 
   segmentation:
-    image: python:3.11-slim
-    command: ["sh", "-c", "echo 'Segmentation service lands in Sprint 3 (VM-010)' && sleep infinity"]
+    build:
+      context: .
+      dockerfile: services/segmentation/Dockerfile
+    environment:
+      - MODEL_WEIGHT_PATH=${SEGMENTATION_WEIGHT_PATH:-yolo11n-seg.pt}
+      - MODEL_IMGSZ=640
+      - MODEL_DEVICE=${MODEL_DEVICE:-cpu}
+      - ARTIFACT_DIR=/data/artifacts
     volumes:
       - visionmesh-artifacts:/data/artifacts
     networks:
       - visionmesh-internal
 
   pose:
-    image: python:3.11-slim
-    command: ["sh", "-c", "echo 'Pose service lands in Sprint 3 (VM-011)' && sleep infinity"]
+    build:
+      context: .
+      dockerfile: services/pose/Dockerfile
+    environment:
+      - MODEL_WEIGHT_PATH=${POSE_WEIGHT_PATH:-yolo11n-pose.pt}
+      - MODEL_IMGSZ=640
+      - MODEL_DEVICE=${MODEL_DEVICE:-cpu}
+      - ARTIFACT_DIR=/data/artifacts
     volumes:
       - visionmesh-artifacts:/data/artifacts
     networks:
