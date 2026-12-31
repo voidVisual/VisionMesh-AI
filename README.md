@@ -23,15 +23,25 @@ Multi-model computer vision inference platform serving **five independent YOLO s
 - `tests/` — Unit, validation, artifact, job, resilience tests + smoke fixtures (`bus.jpg`, `zidane.jpg`)
 - `docker-compose.yml` — Hardened 7-container Compose topology (`internal: true`, loopback binds, healthchecks, resource limits)
 
-## One-Command Docker Compose Launch
+## One-Command Showcase Launch (Pull Prebuilt Images from Docker Hub)
+
+Anyone can pull all 7 self-contained images (including **YOLO26s weights baked in** — zero manual setup!) and run VisionMesh AI locally:
+
+```bash
+curl -O https://raw.githubusercontent.com/voidVisual/VisionMesh-AI/main/docker-compose.hub.yml
+docker compose -f docker-compose.hub.yml up -d
+```
+
+- Frontend UI: `http://127.0.0.1:3000`
+- Gateway API: `http://127.0.0.1:8000` (docs: `/docs`)
+- Docker Hub: `voidvisual/visionmesh-{frontend,gateway,detect,segmentation,pose,classification,obb}:v1.2.0` (also `:latest`)
+
+## One-Command Local Source Build (Developers)
 
 ```bash
 cp .env.example .env
 docker compose up --build -d
 ```
-
-- Frontend UI: `http://127.0.0.1:3000`
-- Gateway API: `http://127.0.0.1:8000` (docs: `/docs`)
 
 ## Run Automated Tests (Local)
 

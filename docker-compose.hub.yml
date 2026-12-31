@@ -1,0 +1,118 @@
+# VisionMesh AI — One-Command Public Showcase Compose (Docker Hub: voidvisual)
+# Pulls all 7 self-contained images (YOLO26s weights baked in!) — zero manual setup.
+# Usage:
+#   docker compose -f docker-compose.hub.yml up -d
+# Open UI: http://127.0.0.1:3000   |   Gateway API: http://127.0.0.1:8000/docs
+# License: AGPL-3.0 (Ultralytics) — Source: https://github.com/voidVisual/VisionMesh-AI
+
+networks:
+  visionmesh-internal:
+    driver: bridge
+    internal: true
+
+volumes:
+  visionmesh-artifacts:
+  visionmesh-jobs:
+
+x-worker-hub-defaults: &worker-hub-defaults
+  restart: unless-stopped
+  mem_limit: 1536m
+  cpus: "1.0"
+  volumes:
+    - visionmesh-artifacts:/data/artifacts
+  networks:
+    - visionmesh-internal
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=2)"]
+    interval: 15s
+    timeout: 5s
+    retries: 3
+    start_period: 20s
+
+services:
+  frontend:
+    image: voidvisual/visionmesh-frontend:v1.2.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    mem_limit: 256m
+    cpus: "0.5"
+    depends_on:
+      gateway:
+        condition: service_healthy
+    networks:
+      - default
+
+  gateway:
+    image: voidvisual/visionmesh-gateway:v1.2.0
+    restart: unless-stopped
+    environment:
+      - MAX_IMAGE_BYTES=10485760
+      - MAX_IMAGE_PIXELS=40000000
+      - MAX_VIDEO_BYTES=52428800
+      - MAX_INFLIGHT_REQUESTS=4
+      - IMAGE_DEADLINE_SECONDS=30
+      - ARTIFACT_TTL_SECONDS=3600
+      - ARTIFACT_DIR=/data/artifacts
+      - JOBS_DB_PATH=/data/jobs/jobs.sqlite3
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - visionmesh-artifacts:/data/artifacts
+      - visionmesh-jobs:/data/jobs
+    mem_limit: 512m
+    cpus: "1.0"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=2)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - default
+      - visionmesh-internal
+
+  detect:
+    <<: *worker-hub-defaults
+    image: voidvisual/visionmesh-detect:v1.2.0
+    environment:
+      - MODEL_WEIGHT_PATH=/models/yolo26s.pt
+      - MODEL_IMGSZ=640
+      - MODEL_DEVICE=cpu
+      - ARTIFACT_DIR=/data/artifacts
+
+  segmentation:
+    <<: *worker-hub-defaults
+    image: voidvisual/visionmesh-segmentation:v1.2.0
+    environment:
+      - MODEL_WEIGHT_PATH=/models/yolo26s-seg.pt
+      - MODEL_IMGSZ=640
+      - MODEL_DEVICE=cpu
+      - ARTIFACT_DIR=/data/artifacts
+
+  pose:
+    <<: *worker-hub-defaults
+    image: voidvisual/visionmesh-pose:v1.2.0
+    environment:
+      - MODEL_WEIGHT_PATH=/models/yolo26s-pose.pt
+      - MODEL_IMGSZ=640
+      - MODEL_DEVICE=cpu
+      - ARTIFACT_DIR=/data/artifacts
+
+  classification:
+    <<: *worker-hub-defaults
+    image: voidvisual/visionmesh-classification:v1.2.0
+    environment:
+      - MODEL_WEIGHT_PATH=/models/yolo26s-cls.pt
+      - MODEL_IMGSZ=224
+      - MODEL_DEVICE=cpu
+      - ARTIFACT_DIR=/data/artifacts
+
+  obb:
+    <<: *worker-hub-defaults
+    image: voidvisual/visionmesh-obb:v1.2.0
+    environment:
+      - MODEL_WEIGHT_PATH=/models/yolo26s-obb.pt
+      - MODEL_IMGSZ=1024
+      - MODEL_DEVICE=cpu
+      - ARTIFACT_DIR=/data/artifacts
