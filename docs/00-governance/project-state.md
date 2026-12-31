@@ -12,7 +12,7 @@ Release: **`v1.1.0`** (preceded by `v1.0.0`–`v0.1.0`)
 | Product input | Available | VisionMesh_AI_PRD_Formatted.docx v1.0, draft for approval, dated 2026-12-31 |
 | Source implementation | Full MVP stack implemented (backend + frontend + video job store) | `packages/schemas/`, `services/{gateway,frontend,detect,segmentation,pose,classification,obb}/`, `tests/fixtures/{bus,zidane}.jpg` |
 | Architecture and stack | Proposed + Phase 1 portal live | `docs/phase-1/index.html` live on `http://127.0.0.1:8765/`; `ADR-001`–`ADR-006` proposed |
-| Model artifacts and datasets | All 5 weights pinned + 4 tasks evaluated | `./models/yolo11n*.pt` SHA-256 recorded; `eval-report.json` + 4 `confusion_matrix.svg` plots saved (`docs/04-models/evaluation-report.md`); Classification eval awaits subset (`BL-04`) |
+| Model artifacts and datasets | Both YOLO11n & YOLO26s pinned + evaluated | 10 weights SHA-256 recorded (`YOLO26s` live in Docker); 8+8 SVG confusion matrices + JSONs saved (`docs/04-models/evaluation-report.md`); Classification eval awaits subset (`BL-04`) |
 | Tests, benchmarks and evaluation | Live Docker benchmarks + 67/67 tests + `model.val()` | `BM-001` detect CPU: **p50 97.84 ms / p95 106.48 ms / 9.04 rps**; 5-model parallel: **530.6 ms total**; detect `mAP50=0.674`, seg mask `mAP50=0.623`, pose OKS `mAP50=0.764`, OBB `mAP50=0.954` |
 | Deployment | All 7 containers live (`5/5 ready`) | `frontend`, `gateway`, `detect`, `segmentation`, `pose`, `classification`, `obb` (~1.64 GiB total RAM) on Docker `29.10.2` |
 | Schedule | S1–S8 delivered | Eight sprint reports (`S1.md`–`S8.md`) and GitHub release tags `v0.1.0`–`v1.0.0` |
