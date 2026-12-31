@@ -151,11 +151,17 @@ function renderResults(payload) {
       return `<div class="result-item err"><div class="row-between"><strong>${id}</strong><span class="pill err">${code}</span></div><p class="subtitle">${msg}</p></div>`;
     }
     const preds = Array.isArray(r.predictions) ? r.predictions : [];
-    const imgHtml = r.artifact_id ? `<img src="${API_BASE}/api/v1/artifacts/${encodeURIComponent(r.artifact_id)}" alt="${id} annotated output" />` : "";
+    const isVideo = r.media_type === "video/mp4" || (r.artifact_id && r.artifact_id.startsWith("art_vid_"));
+    const mediaHtml = r.artifact_id
+      ? (isVideo
+        ? `<video controls muted loop playsinline preload="metadata" src="${API_BASE}/api/v1/artifacts/${encodeURIComponent(r.artifact_id)}"></video>`
+        : `<img src="${API_BASE}/api/v1/artifacts/${encodeURIComponent(r.artifact_id)}" alt="${id} annotated output" />`)
+      : "";
+    const metaExtra = r.frames_processed ? ` · ${r.frames_processed} frames (${r.video_duration_s || "?"}s)` : "";
     const tagsHtml = preds.length > 0
       ? `<div class="pred-tags">${preds.slice(0, 6).map(p => `<span class="pred-tag">${p.label} ${typeof p.score === "number" ? p.score.toFixed(2) : ""}</span>`).join("")}${preds.length > 6 ? `<span class="pred-tag">+${preds.length - 6} more</span>` : ""}</div>`
       : `<div class="pred-tags"><span class="pred-tag">0 objects detected (valid)</span></div>`;
-    return `<div class="result-item"><div class="row-between"><strong>${id}</strong><span class="pill ok">${r.latency_ms} ms</span></div>${imgHtml}${tagsHtml}<div class="hint">${r.model_version} · ${r.device} · ${preds.length} prediction(s)</div></div>`;
+    return `<div class="result-item"><div class="row-between"><strong>${id}</strong><span class="pill ok">${r.latency_ms} ms</span></div>${mediaHtml}${tagsHtml}<div class="hint">${r.model_version} · ${r.device} · ${preds.length} prediction(s)${metaExtra}</div></div>`;
   }).join("");
 }
 

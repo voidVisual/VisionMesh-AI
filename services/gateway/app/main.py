@@ -348,8 +348,10 @@ async def infer_video(
             selected_ids=selected_ids,
             registry=REGISTRY,
             job_store=JOBS,
+            artifact_store=ARTIFACTS,
+            artifact_dir=settings.artifact_dir,
             sampled_fps=settings.video_sampled_fps,
-            max_frames=12,
+            max_frames=30,
             timeout_seconds=settings.image_deadline_seconds,
         )
     )
