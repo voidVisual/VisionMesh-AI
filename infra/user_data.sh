@@ -69,6 +69,8 @@ volumes:
 
 x-worker-defaults: &worker-defaults
   restart: unless-stopped
+  environment:
+    - ARTIFACT_DIR=/data/artifacts
   volumes:
     - visionmesh-artifacts:/data/artifacts
   networks:
