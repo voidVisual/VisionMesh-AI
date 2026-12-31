@@ -13,6 +13,7 @@ This folder is the source of truth for scope, architecture, delivery, model evid
 - Phase 1 API contract summary: docs/02-architecture/phase-1-api-contract.md
 - Sprint roadmap and backlog: docs/03-delivery/roadmap.md and backlog.md
 - Model and evaluation plan: docs/04-models/model-plan.md
+- **Measured weights, accuracy, confusion matrix & live latency**: docs/04-models/evaluation-report.md
 - Verification and release gates: docs/05-quality/verification-plan.md
 
 Update project-state.md at planning, sprint, demo and retrospective checkpoints. A requirement is Done only when acceptance evidence is linked. Label statements as PRD requirement, verified research, proposed, unknown, or done.

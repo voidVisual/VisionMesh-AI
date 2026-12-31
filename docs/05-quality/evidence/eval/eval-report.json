@@ -1,0 +1,126 @@
+{
+  "models": {
+    "classification": {
+      "weight": "yolo11n-cls.pt",
+      "params": 2812104,
+      "evaluated": false,
+      "reason": "No small ImageNet-compatible subset in repo (full ImageNet.yaml is 144 GB; BL-04)."
+    },
+    "detect": {
+      "weight": "yolo11n.pt",
+      "dataset": "coco128.yaml",
+      "imgsz": 640,
+      "params": 2624080,
+      "evaluated": true,
+      "results_dict": {
+        "metrics/precision(B)": 0.6633,
+        "metrics/recall(B)": 0.5894,
+        "metrics/mAP50(B)": 0.6737,
+        "metrics/mAP50-95(B)": 0.5059,
+        "fitness": 0.5059
+      },
+      "confusion_matrix": {
+        "matrix_shape": [
+          81,
+          81
+        ],
+        "tp": 737,
+        "fp": 19540,
+        "fn": 105,
+        "precision_from_cm": 0.0363,
+        "recall_from_cm": 0.8753,
+        "f1_from_cm": 0.0697,
+        "plot_file": "docs/05-quality/evidence/eval/detect/confusion_matrix.png"
+      }
+    },
+    "segmentation": {
+      "weight": "yolo11n-seg.pt",
+      "dataset": "coco128-seg.yaml",
+      "imgsz": 640,
+      "params": 2876848,
+      "evaluated": true,
+      "results_dict": {
+        "metrics/precision(B)": 0.7417,
+        "metrics/recall(B)": 0.5662,
+        "metrics/mAP50(B)": 0.6613,
+        "metrics/mAP50-95(B)": 0.4917,
+        "metrics/precision(M)": 0.7249,
+        "metrics/recall(M)": 0.5444,
+        "metrics/mAP50(M)": 0.6232,
+        "metrics/mAP50-95(M)": 0.4136,
+        "fitness": 0.9052
+      },
+      "confusion_matrix": {
+        "matrix_shape": [
+          81,
+          81
+        ],
+        "tp": 746,
+        "fp": 20082,
+        "fn": 110,
+        "precision_from_cm": 0.0358,
+        "recall_from_cm": 0.8715,
+        "f1_from_cm": 0.0688,
+        "plot_file": "docs/05-quality/evidence/eval/segmentation/confusion_matrix.png"
+      }
+    },
+    "pose": {
+      "weight": "yolo11n-pose.pt",
+      "dataset": "coco8-pose.yaml",
+      "imgsz": 640,
+      "params": 2874462,
+      "evaluated": true,
+      "results_dict": {
+        "metrics/precision(B)": 0.8112,
+        "metrics/recall(B)": 0.9286,
+        "metrics/mAP50(B)": 0.9141,
+        "metrics/mAP50-95(B)": 0.7225,
+        "metrics/precision(P)": 1.0,
+        "metrics/recall(P)": 0.6968,
+        "metrics/mAP50(P)": 0.7637,
+        "metrics/mAP50-95(P)": 0.3502,
+        "fitness": 1.0727
+      },
+      "confusion_matrix": {
+        "matrix_shape": [
+          2,
+          2
+        ],
+        "tp": 14,
+        "fp": 183,
+        "fn": 0,
+        "precision_from_cm": 0.0711,
+        "recall_from_cm": 1.0,
+        "f1_from_cm": 0.1328,
+        "plot_file": "docs/05-quality/evidence/eval/pose/confusion_matrix.png"
+      }
+    },
+    "obb": {
+      "weight": "yolo11n-obb.pt",
+      "dataset": "dota128.yaml",
+      "imgsz": 1024,
+      "params": 2664432,
+      "evaluated": true,
+      "results_dict": {
+        "metrics/precision(B)": 0.9113,
+        "metrics/recall(B)": 0.9275,
+        "metrics/mAP50(B)": 0.9542,
+        "metrics/mAP50-95(B)": 0.6554,
+        "fitness": 0.6554
+      },
+      "confusion_matrix": {
+        "matrix_shape": [
+          16,
+          16
+        ],
+        "tp": 2014,
+        "fp": 1521,
+        "fn": 29,
+        "precision_from_cm": 0.5697,
+        "recall_from_cm": 0.9858,
+        "f1_from_cm": 0.7221,
+        "plot_file": "docs/05-quality/evidence/eval/obb/confusion_matrix.png"
+      }
+    }
+  }
+}
