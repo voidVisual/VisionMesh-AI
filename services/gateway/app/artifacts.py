@@ -52,19 +52,33 @@ class LocalArtifactStore:
         if not _SAFE_ID_RE.match(artifact_id):
             return None
         meta = self._index.get(artifact_id)
-        if meta is None:
-            return None
-        if time.time() > meta.expires_at:
-            self._delete_quietly(artifact_id, meta.path)
-            return None
-        resolved = meta.path.resolve()
-        try:
-            self._ensure_contained(resolved)
-        except ValueError:
-            return None
-        if not resolved.exists():
-            return None
-        return resolved.read_bytes(), meta.media_type
+        if meta is not None:
+            if time.time() > meta.expires_at:
+                self._delete_quietly(artifact_id, meta.path)
+                return None
+            resolved = meta.path.resolve()
+            try:
+                self._ensure_contained(resolved)
+            except ValueError:
+                return None
+            if not resolved.exists():
+                return None
+            return resolved.read_bytes(), meta.media_type
+
+        # Fallback: look up opaque artifact written by a worker container to the shared volume
+        for mime, ext in _EXT_BY_MIME.items():
+            candidate = (self._root / f"{artifact_id}{ext}").resolve()
+            try:
+                self._ensure_contained(candidate)
+            except ValueError:
+                return None
+            if candidate.is_file():
+                age_s = time.time() - candidate.stat().st_mtime
+                if age_s > self._ttl_seconds:
+                    self._delete_quietly(artifact_id, candidate)
+                    return None
+                return candidate.read_bytes(), mime
+        return None
 
     def cleanup_expired(self) -> int:
         """Delete expired artifacts from disk and index; returns count removed."""

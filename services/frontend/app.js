@@ -147,11 +147,14 @@ function renderResults(payload) {
     if (r.status === "error") {
       const code = r.error ? r.error.code : "ERROR";
       const msg = r.error ? r.error.message : "Model service failed.";
-      return `<div class="result-item err"><div class="row-between"><strong>${id}</strong><span class="pill err">${code}</span></div><p class="subtitle" style="margin-top:8px;">${msg}</p></div>`;
+      return `<div class="result-item err"><div class="row-between"><strong>${id}</strong><span class="pill err">${code}</span></div><p class="subtitle">${msg}</p></div>`;
     }
-    const count = Array.isArray(r.predictions) ? r.predictions.length : 0;
+    const preds = Array.isArray(r.predictions) ? r.predictions : [];
     const imgHtml = r.artifact_id ? `<img src="${API_BASE}/api/v1/artifacts/${encodeURIComponent(r.artifact_id)}" alt="${id} annotated output" />` : "";
-    return `<div class="result-item"><div class="row-between"><strong>${id}</strong><span class="pill ok">${r.latency_ms} ms</span></div>${imgHtml}<div class="hint">${r.model_version} · ${r.device} · ${count} prediction(s)</div></div>`;
+    const tagsHtml = preds.length > 0
+      ? `<div class="pred-tags">${preds.slice(0, 6).map(p => `<span class="pred-tag">${p.label} ${typeof p.score === "number" ? p.score.toFixed(2) : ""}</span>`).join("")}${preds.length > 6 ? `<span class="pred-tag">+${preds.length - 6} more</span>` : ""}</div>`
+      : `<div class="pred-tags"><span class="pred-tag">0 objects detected (valid)</span></div>`;
+    return `<div class="result-item"><div class="row-between"><strong>${id}</strong><span class="pill ok">${r.latency_ms} ms</span></div>${imgHtml}${tagsHtml}<div class="hint">${r.model_version} · ${r.device} · ${preds.length} prediction(s)</div></div>`;
   }).join("");
 }
 

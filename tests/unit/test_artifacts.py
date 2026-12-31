@@ -52,3 +52,12 @@ def test_cleanup_expired_purges_all_stale_files(tmp_path):
     removed = store.cleanup_expired()
     assert removed == 2
     assert list(tmp_path.glob("*")) == []
+
+
+def test_shared_volume_fallback_serves_worker_artifact(tmp_path):
+    """Simulate a sibling worker writing directly to /data/artifacts without gateway index entry."""
+    worker_file = tmp_path / "art_det_123456789abc.jpg"
+    worker_file.write_bytes(b"\xff\xd8\xffworker-rendered-jpeg")
+    store = LocalArtifactStore(tmp_path, ttl_seconds=3600)
+    loaded = store.get("art_det_123456789abc")
+    assert loaded == (b"\xff\xd8\xffworker-rendered-jpeg", "image/jpeg")
