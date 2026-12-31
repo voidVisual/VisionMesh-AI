@@ -12,3 +12,8 @@ data/
 node_modules/
 .next/
 dist/
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/*.tfvars
+*.pem
