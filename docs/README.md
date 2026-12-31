@@ -5,6 +5,7 @@ This folder is the source of truth for scope, architecture, delivery, model evid
 ## Start here
 
 - **Live Phase 1 HTML Portal (Architecture, Flows, Use Cases & API)**: docs/phase-1/index.html
+- **Live UI Wireframes & Error States (10 Screens)**: docs/phase-1/wireframes.html
 - Current verified state: docs/00-governance/project-state.md
 - Decisions and blockers: docs/00-governance/decisions-and-blockers.md
 - PRD analysis: docs/01-product/prd-analysis.md
