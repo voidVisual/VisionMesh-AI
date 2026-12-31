@@ -1,0 +1,37 @@
+# VisionMesh AI project state
+
+As of: 2026-12-31  
+Overall state: Discovery and planning  
+Current sprint: S1 Foundation (`v0.1.0`) — In progress  
+Release: None (target `v0.1.0` after `VM-003` smoke)
+
+## Verified baseline
+
+| Area | State | Evidence |
+|---|---|---|
+| Product input | Available | VisionMesh_AI_PRD_Formatted.docx v1.0, draft for approval, dated 2026-12-31 |
+| Source implementation | S1 Foundation scaffold present | `packages/schemas/`, `services/gateway/`, `tests/unit/`, `.github/workflows/ci.yml`, `README.md` |
+| Architecture and stack | Proposed + Phase 1 portal live | `docs/phase-1/index.html` live on `http://127.0.0.1:8765/`; `ADR-001`–`ADR-006` proposed |
+| Model artifacts and datasets | Reference repo available (no weights) | Local `C:\Users\omgho\OneDrive\Desktop\ultralytics` verified (YOLO11 & YOLO26 configs, 54 dataset YAMLs, `bus.jpg`/`zidane.jpg`, Dockerfiles, ONNXRuntime examples); no `.pt`/`.onnx` weights verified |
+| Tests, benchmarks and evaluation | S1 unit tests passing | `python -m pytest -v tests/unit` → **19 passed in 0.89s** (no model/load benchmarks yet) |
+| Deployment | Compose skeleton only | `docker-compose.yml` created; Docker CLI not detected on local host (`RTX 4050 6 GB`, `Python 3.9.7`, `torch 2.8.0+cpu`) |
+| Schedule | Estimate only | Eight three-working-day mini-sprints proposed; capacity and kickoff unknown |
+
+This is a workspace baseline, not a claim that work does not exist elsewhere.
+
+## Next actions
+
+| ID | Action | Owner | State | Exit evidence |
+|---|---|---|---|---|
+| ACT-01 | Confirm audience, demonstration context, local-only versus externally deployed target | Product owner | Blocked | Written scope decision |
+| ACT-02 | Confirm deadline, team capacity and sprint length | Product owner / delivery lead | Blocked | Approved delivery baseline |
+| ACT-03 | Resolve Ultralytics and weight licensing | Product owner / legal | Blocked | License route and redistribution terms |
+| ACT-04 | Confirm CPU/GPU host and resource budget | Engineering | Blocked | Host inventory and smoke result |
+| ACT-05 | Confirm labeled data access and permitted use for all tasks | ML owner | Blocked | Dataset manifests and terms |
+| ACT-06 | Approve P0 scope, especially video as release-critical | Product owner | Blocked | Written priority decision |
+| ACT-07 | Set accuracy and latency targets after baseline measurement | Product and engineering | Not started | Workload-specific approved thresholds |
+| ACT-08 | Establish implementation repo and validate one vertical slice | Engineering | Not started | Clean checkout and acceptance evidence |
+
+## State rules
+
+Use Not started, In progress, Blocked, Done or Deferred. Done requires verifiable evidence. Record actual dates in ISO format. Never turn proposed PRD limits into production SLOs without measurement and approval. Save sprint snapshots under docs/03-delivery/sprint-reports once work starts.

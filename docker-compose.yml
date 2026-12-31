@@ -1,0 +1,82 @@
+# VisionMesh AI — Sprint 1 Compose skeleton (7 core services)
+# Status: PROPOSED — Docker Desktop not yet detected on local host (see docs/00-governance/project-state.md).
+# Only frontend and gateway bind to localhost loopback; all 5 model workers stay private.
+
+networks:
+  visionmesh-internal:
+    driver: bridge
+    internal: true
+
+volumes:
+  visionmesh-artifacts:
+  visionmesh-jobs:
+
+services:
+  frontend:
+    image: node:20-alpine
+    working_dir: /app
+    command: ["sh", "-c", "echo 'Frontend scaffold lands in Sprint 2 (VM-009)' && sleep infinity"]
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - gateway
+    networks:
+      - default
+
+  gateway:
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+    environment:
+      - MAX_IMAGE_BYTES=${MAX_IMAGE_BYTES:-10485760}
+      - MAX_VIDEO_BYTES=${MAX_VIDEO_BYTES:-52428800}
+      - MAX_INFLIGHT_REQUESTS=${MAX_INFLIGHT_REQUESTS:-4}
+      - IMAGE_DEADLINE_SECONDS=${IMAGE_DEADLINE_SECONDS:-30}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - visionmesh-artifacts:/data/artifacts
+      - visionmesh-jobs:/data/jobs
+    networks:
+      - default
+      - visionmesh-internal
+
+  detect:
+    image: python:3.11-slim
+    command: ["sh", "-c", "echo 'Detection service lands in Sprint 2 (VM-007)' && sleep infinity"]
+    volumes:
+      - visionmesh-artifacts:/data/artifacts
+    networks:
+      - visionmesh-internal
+
+  segmentation:
+    image: python:3.11-slim
+    command: ["sh", "-c", "echo 'Segmentation service lands in Sprint 3 (VM-010)' && sleep infinity"]
+    volumes:
+      - visionmesh-artifacts:/data/artifacts
+    networks:
+      - visionmesh-internal
+
+  pose:
+    image: python:3.11-slim
+    command: ["sh", "-c", "echo 'Pose service lands in Sprint 3 (VM-011)' && sleep infinity"]
+    volumes:
+      - visionmesh-artifacts:/data/artifacts
+    networks:
+      - visionmesh-internal
+
+  classification:
+    image: python:3.11-slim
+    command: ["sh", "-c", "echo 'Classification service lands in Sprint 4 (VM-013)' && sleep infinity"]
+    volumes:
+      - visionmesh-artifacts:/data/artifacts
+    networks:
+      - visionmesh-internal
+
+  obb:
+    image: python:3.11-slim
+    command: ["sh", "-c", "echo 'OBB service lands in Sprint 4 (VM-014)' && sleep infinity"]
+    volumes:
+      - visionmesh-artifacts:/data/artifacts
+    networks:
+      - visionmesh-internal

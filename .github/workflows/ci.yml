@@ -1,0 +1,23 @@
+name: VisionMesh AI CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          pip install -r services/gateway/requirements.txt
+          pip install -e packages/schemas
+      - name: Run unit tests
+        run: pytest -v tests/unit
+      - name: Validate Compose config
+        run: docker compose config -q

@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VisionMesh AI — Phase 1 Architecture &amp; System Design</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span class="rgb-r"></span><span></span>
+          <span class="rgb-b"></span><span></span><span class="rgb-g"></span>
+          <span></span><span></span><span></span>
+        </div>
+        <span>VisionMesh AI</span>
+      </div>
+      <div class="topbar-divider"></div>
+      <div class="topbar-meta">
+        <span>PHASE 01 • SPRINT 1 FOUNDATION</span>
+        <span>v0.1.0 DRAFT</span>
+        <span>BASELINE: 2026-12-31</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="badge r" title="Open blockers requiring approval">10 BLOCKERS</span>
+      <span class="badge b" title="Draft architecture">PROPOSED</span>
+      <button class="btn" id="themeToggle" title="Switch Black/White canvas polarity">Invert B/W</button>
+      <button class="btn" onclick="window.print()">Print / PDF</button>
+    </div>
+  </header>
+
+  <!-- Sidebar Navigation -->
+  <nav class="sidebar" aria-label="Documentation sections">
+    <div class="nav-group-label">Phase 1 Documentation</div>
+    <button class="nav-item active" data-target="overview">
+      <span><span class="nav-num">01</span>Overview &amp; State</span>
+      <span class="nav-dot"></span>
+    </button>
+    <button class="nav-item" data-target="architecture">
+      <span><span class="nav-num">02</span>System Architecture</span>
+      <span class="nav-dot b"></span>
+    </button>
+    <button class="nav-item" data-target="sysdesign">
+      <span><span class="nav-num">03</span>System Design</span>
+      <span class="nav-dot"></span>
+    </button>
+    <button class="nav-item" data-target="flows">
+      <span><span class="nav-num">04</span>User Flows &amp; Use Cases</span>
+      <span class="nav-dot b"></span>
+    </button>
+    <button class="nav-item" data-target="api">
+      <span><span class="nav-num">05</span>API &amp; Schemas</span>
+      <span class="nav-dot g"></span>
+    </button>
+    <button class="nav-item" data-target="models">
+      <span><span class="nav-num">06</span>Models &amp; Evaluation</span>
+      <span class="nav-dot"></span>
+    </button>
+    <button class="nav-item" data-target="delivery">
+      <span><span class="nav-num">07</span>Roadmap, S1 &amp; Quality</span>
+      <span class="nav-dot r"></span>
+    </button>
+
+    <div class="nav-group-label">Quick Reference</div>
+    <div class="sidebar-legend">
+      <div class="legend-row"><span class="swatch bw"></span> B&amp;W: Structure / Neutral</div>
+      <div class="legend-row"><span class="swatch b"></span> Blue: Flow / Dispatch / Async</div>
+      <div class="legend-row"><span class="swatch g"></span> Green: Healthy / 200 OK / Ready</div>
+      <div class="legend-row"><span class="swatch r"></span> Red: Error / Timeout / Blocker</div>
+    </div>
+
+    <div class="nav-group-label">Source Baseline</div>
+    <div class="sidebar-legend">
+      <div>PRD v1.0 (Draft, 2026-12-31)</div>
+      <div>docs/00-governance .. 05-quality</div>
+      <div>No code implemented yet</div>
+    </div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="main">
+
+    <!-- 01. OVERVIEW -->
+    <section id="overview" class="section active">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow">01 / Phase 1 Foundation • Living Documentation</div>
+          <h1>VisionMesh AI — Architecture &amp; Delivery Baseline</h1>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="badge muted">INPUT: PRD v1.0</span>
+          <span class="badge r">CURRENT: DISCOVERY</span>
+        </div>
+      </div>
+
+      <p>
+        Single-entry multi-model computer vision inference platform serving <strong>five independent YOLO services</strong>
+        behind one central FastAPI gateway and a Next.js testing UI. Users upload images or short videos, select one or more
+        tasks, execute parallel inference, compare visual outputs and timings, and inspect unified JSON responses.
+        A single model failure must <strong>never</strong> discard successful sibling outputs.
+      </p>
+
+      <div class="grid-4" style="margin:18px 0;">
+        <div class="card strong">
+          <div class="kpi-num">5</div>
+          <div class="kpi-label">Model Services</div>
+          <div class="kpi-sub">Detect, Seg, Pose, Cls, OBB</div>
+        </div>
+        <div class="card strong">
+          <div class="kpi-num b">7</div>
+          <div class="kpi-label">Core Containers</div>
+          <div class="kpi-sub">UI + Gateway + 5 Private Workers</div>
+        </div>
+        <div class="card strong">
+          <div class="kpi-num">8 / 24d</div>
+          <div class="kpi-label">Mini-Sprints / Est.</div>
+          <div class="kpi-sub">3 working days each (uncommitted)</div>
+        </div>
+        <div class="card strong">
+          <div class="kpi-num r">10</div>
+          <div class="kpi-label">Open Blockers</div>
+          <div class="kpi-sub">BL-01 to BL-10 need approval</div>
+        </div>
+      </div>
+
+      <div class="callout r">
+        <div class="callout-title">Verified Workspace Baseline (2026-12-31)</div>
+        Workspace contains <code>VisionMesh_AI_PRD_Formatted.docx</code> and <code>docs/</code> planning files (no implementation code or weights yet).
+        A local Ultralytics source repository (<code>C:\Users\omgho\OneDrive\Desktop\ultralytics</code>) has been verified with <strong>YOLO11 &amp; YOLO26 configs</strong> for all 5 tasks,
+        <strong>54 dataset YAMLs</strong> (including ~49 MB starter sets), <strong>15 Dockerfiles</strong>, <strong>ONNXRuntime/OpenCV-DNN examples</strong>, and smoke images (<code>bus.jpg</code>, <code>zidane.jpg</code>).
+      </div>
+
+      <h2><span class="idx">01.1</span> Delivery Milestones</h2>
+      <div class="milestone-strip">
+        <div class="milestone">
+          <div class="milestone-id"><span>M0</span><span class="badge b">S1</span></div>
+          <div class="milestone-title">Feasibility</div>
+          <div class="milestone-sub">v0.1.0 • Scope, schemas, CI, smoke</div>
+        </div>
+        <div class="milestone">
+          <div class="milestone-id"><span>M1</span><span class="badge muted">S2–S4</span></div>
+          <div class="milestone-title">5-Model Image MVP</div>
+          <div class="milestone-sub">v0.2.0–0.4.0 • Gateway + all 5 tasks</div>
+        </div>
+        <div class="milestone">
+          <div class="milestone-id"><span>M2</span><span class="badge muted">S5</span></div>
+          <div class="milestone-title">Bounded Video MVP</div>
+          <div class="milestone-sub">v0.5.0 • Async jobs, UI, JSON</div>
+        </div>
+        <div class="milestone">
+          <div class="milestone-id"><span>M3</span><span class="badge muted">S6</span></div>
+          <div class="milestone-title">Resilient Compose</div>
+          <div class="milestone-sub">v0.6.0 • Limits, fault isolation</div>
+        </div>
+        <div class="milestone">
+          <div class="milestone-id"><span>M4</span><span class="badge g">S7–S8</span></div>
+          <div class="milestone-title">Evidence &amp; Release</div>
+          <div class="milestone-sub">v0.7.0–1.0.0 • Eval, load, handoff</div>
+        </div>
+      </div>
+
+      <h2><span class="idx">01.2</span> Core Personas &amp; Scope Boundaries</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3>Vision User</h3>
+            <span class="badge b">PRIMARY</span>
+          </div>
+          <p>Upload JPEG/PNG/WebP or MP4, pick models, run inference, compare annotated outputs, inspect latency and JSON without coding.</p>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3>Evaluator</h3>
+            <span class="badge g">EVIDENCE</span>
+          </div>
+          <p>Reproduce deployment via one Compose command, inspect 5 labeled evaluation reports, concurrent benchmarks, and failure analyses.</p>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3>Developer / Operator</h3>
+            <span class="badge muted">OPS</span>
+          </div>
+          <p>Configure, test, monitor readiness/liveness, and update each model container independently on the private service network.</p>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="card">
+          <h3>In Scope — MVP Baseline (PRD P0)</h3>
+          <p>Five independent vision tasks • Image &amp; bounded short-video upload • Single/multi selection • Parallel fan-out &amp; unified response • Annotated visuals &amp; comparison • Per-service latency &amp; health • Raw JSON inspector • Partial success &amp; bounded timeouts • Docker Compose • Evaluation, benchmarks &amp; 3 failure analyses.</p>
+        </div>
+        <div class="card">
+          <h3>Deferred by PRD (Out of Phase 1–8 MVP)</h3>
+          <p>Authentication • Billing • Multi-tenancy • Live camera streams • Object tracking • Custom model training • Kubernetes • Distributed GPU cluster orchestration. Recommended P1 (preview, select-all, thresholds, exports, progress, metadata) &amp; P2 (video cancel) wait until P0 is approved.</p>
+        </div>
+      </div>
+
+      <h2><span class="idx">01.3</span> Statement Labeling Standard &amp; Doc Sync Rule</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Label</th><th>Meaning</th><th>Agile Documentation Rule</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="badge solid">PRD REQ</span></td><td>Explicit requirement from PRD v1.0</td><td>Must link to FR/NFR IDs and acceptance evidence.</td></tr>
+            <tr><td><span class="badge b">PROPOSED</span></td><td>Recommended design pending approval</td><td>Update to approved or rejected once BL-xx resolves.</td></tr>
+            <tr><td><span class="badge r">OPEN / BLOCKED</span></td><td>Unresolved question or dependency</td><td>Blocks downstream release claims until closed.</td></tr>
+            <tr><td><span class="badge muted">RESEARCH</span></td><td>Verified external docs note (YOLO/COCO/DOTA)</td><td>Recheck exact versions and license terms before release.</td></tr>
+            <tr><td><span class="badge g">DONE</span></td><td>Verified complete with linked evidence</td><td>Never mark Done without test, report, or demo evidence.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 02. SYSTEM ARCHITECTURE -->
+    <section id="architecture" class="section">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow">02 / High-Level Architecture Blueprint</div>
+          <h1>Interactive System Architecture</h1>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="badge b">ADR-001</span>
+          <span class="badge muted">ADR-002</span>
+          <span class="badge g">CLICK NODES TO INSPECT</span>
+        </div>
+      </div>
+
+      <p>
+        Click any component in the blueprint below to inspect its responsibilities, ports, network boundary, proposed stack,
+        and failure semantics. Use the traffic filter buttons to visualize synchronous image fan-out, async video jobs, or fault isolation.
+      </p>
+
+      <div class="arch-layout">
+        <div class="diagram-box">
+          <div class="diagram-toolbar">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm active" data-arch-mode="all">Static Topology</button>
+              <button class="btn btn-sm btn-b" data-arch-mode="image">Image Fan-Out (Sync)</button>
+              <button class="btn btn-sm btn-b" data-arch-mode="video">Video Job (Async 202)</button>
+              <button class="btn btn-sm btn-r" data-arch-mode="fault">Partial Failure (OBB Timeout)</button>
+            </div>
+            <span class="mono" style="font-size:10px;color:var(--fg-muted);" id="archModeCaption">Private Docker bridge network isolates all 5 model workers</span>
+          </div>
+
+          <svg id="archSvg" viewBox="0 0 820 520" width="100%" role="img" aria-label="VisionMesh AI System Architecture">
+            <defs>
+              <marker id="arrow-blk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
+              </marker>
+              <marker id="arrow-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#0050ff" />
+              </marker>
+              <marker id="arrow-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#008f39" />
+              </marker>
+              <marker id="arrow-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc0000" />
+              </marker>
+            </defs>
+
+            <!-- Boundary: Host Local Exposure -->
+            <rect x="14" y="14" width="792" height="162" fill="none" stroke="var(--border)" stroke-dasharray="4 4" />
+            <text x="24" y="30" class="svg-mono" font-size="10" fill="var(--fg-muted)">HOST EXPOSURE BOUNDARY (LOCALHOST DEMO BINDING)</text>
+
+            <!-- Boundary: Private Docker Network -->
+            <rect x="14" y="196" width="792" height="222" fill="none" stroke="var(--fg)" stroke-width="1" stroke-dasharray="6 3" />
+            <text x="24" y="213" class="svg-mono" font-size="10" font-weight="700">PRIVATE DOCKER NETWORK (visionmesh-internal • NO HOST PORTS EXPOSED)</text>
+
+            <!-- Boundary: Shared Storage & Optional Obs -->
+            <rect x="14" y="432" width="792" height="74" fill="none" stroke="var(--border)" stroke-dasharray="4 4" />
+            <text x="24" y="447" class="svg-mono" font-size="10" fill="var(--fg-muted)">PERSISTENCE VOLUME &amp; OPTIONAL OBSERVABILITY PROFILE</text>
+
+            <!-- Edges -->
+            <path id="e-browser-ui" class="svg-edge" d="M 150 96 L 208 96" marker-end="url(#arrow-blk)" />
+            <path id="e-ui-gw" class="svg-edge" d="M 392 96 L 458 96" marker-end="url(#arrow-blk)" />
+            <path id="e-gw-bus" class="svg-edge" d="M 595 144 L 595 232 L 96 232 L 96 254" marker-end="url(#arrow-blk)" />
+            <path id="e-gw-det" class="svg-edge" d="M 595 232 L 96 232 L 96 254" marker-end="url(#arrow-blk)" />
+            <path id="e-gw-seg" class="svg-edge" d="M 595 232 L 252 232 L 252 254" marker-end="url(#arrow-blk)" />
+            <path id="e-gw-pose" class="svg-edge" d="M 595 232 L 408 232 L 408 254" marker-end="url(#arrow-blk)" />
+            <path id="e-gw-cls" class="svg-edge" d="M 595 232 L 564 232 L 564 254" marker-end="url(#arrow-blk)" />
+            <path id="e-gw-obb" class="svg-edge" d="M 595 232 L 720 232 L 720 254" marker-end="url(#arrow-blk)" />
+
+            <!-- Storage / Obs edges -->
+            <path id="e-gw-sqlite" class="svg-edge" d="M 650 144 L 650 184 L 220 184 L 220 456" marker-end="url(#arrow-blk)" />
+            <path id="e-workers-vol" class="svg-edge" d="M 408 386 L 408 456" marker-end="url(#arrow-blk)" />
+            <path id="e-gw-prom" class="svg-edge" d="M 730 144 L 730 456" marker-end="url(#arrow-blk)" />
+
+            <!-- Nodes -->
+            <!-- Browser -->
+            <g class="svg-node" data-node="browser">
+              <rect x="30" y="56" width="120" height="80" rx="2" />
+              <text x="90" y="84" text-anchor="middle" font-size="12" font-weight="700">Browser</text>
+              <text x="90" y="102" text-anchor="middle" class="svg-mono" font-size="10">User / Evaluator</text>
+              <text x="90" y="120" text-anchor="middle" class="svg-mono" font-size="9">HTTP / JSON / Media</text>
+            </g>
+
+            <!-- Frontend -->
+            <g class="svg-node" data-node="frontend">
+              <rect x="208" y="48" width="184" height="96" rx="2" />
+              <text x="300" y="74" text-anchor="middle" font-size="12.5" font-weight="700">Frontend UI</text>
+              <text x="300" y="92" text-anchor="middle" class="svg-mono" font-size="10">Next.js • TS • Tailwind</text>
+              <text x="300" y="108" text-anchor="middle" class="svg-mono" font-size="10">TanStack Query • shadcn</text>
+              <text x="300" y="129" text-anchor="middle" class="svg-mono" font-size="9.5" fill="#0050ff">localhost:3000</text>
+            </g>
+
+            <!-- Gateway -->
+            <g class="svg-node selected" data-node="gateway">
+              <rect x="458" y="48" width="320" height="96" rx="2" />
+              <text x="618" y="72" text-anchor="middle" font-size="13" font-weight="700">Central API Gateway</text>
+              <text x="618" y="90" text-anchor="middle" class="svg-mono" font-size="10">FastAPI • HTTPX • asyncio • Pydantic</text>
+              <text x="618" y="107" text-anchor="middle" class="svg-mono" font-size="9.5">Validate • Registry • Fan-out • Jobs • Aggregate</text>
+              <text x="618" y="128" text-anchor="middle" class="svg-mono" font-size="9.5" fill="#0050ff">localhost:8000 • 4 in-flight • 30s img deadline</text>
+            </g>
+
+            <!-- 5 Model Services -->
+            <g class="svg-node" data-node="detect">
+              <rect x="30" y="254" width="132" height="132" rx="2" />
+              <text x="96" y="280" text-anchor="middle" font-size="12" font-weight="700">Detection</text>
+              <text x="96" y="298" text-anchor="middle" class="svg-mono" font-size="9.5">yolo11n.pt</text>
+              <text x="96" y="316" text-anchor="middle" class="svg-mono" font-size="9">imgsz: 640</text>
+              <text x="96" y="334" text-anchor="middle" class="svg-mono" font-size="9">Boxes + Scores</text>
+              <text x="96" y="354" text-anchor="middle" class="svg-mono" font-size="9">internal:8000</text>
+              <text x="96" y="372" text-anchor="middle" class="svg-mono" font-size="9" fill="#008f39">POST /infer</text>
+            </g>
+
+            <g class="svg-node" data-node="seg">
+              <rect x="186" y="254" width="132" height="132" rx="2" />
+              <text x="252" y="280" text-anchor="middle" font-size="12" font-weight="700">Segmentation</text>
+              <text x="252" y="298" text-anchor="middle" class="svg-mono" font-size="9.5">yolo11n-seg.pt</text>
+              <text x="252" y="316" text-anchor="middle" class="svg-mono" font-size="9">imgsz: 640</text>
+              <text x="252" y="334" text-anchor="middle" class="svg-mono" font-size="9">Instance Masks</text>
+              <text x="252" y="354" text-anchor="middle" class="svg-mono" font-size="9">internal:8000</text>
+              <text x="252" y="372" text-anchor="middle" class="svg-mono" font-size="9" fill="#008f39">POST /infer</text>
+            </g>
+
+            <g class="svg-node" data-node="pose">
+              <rect x="342" y="254" width="132" height="132" rx="2" />
+              <text x="408" y="280" text-anchor="middle" font-size="12" font-weight="700">Pose</text>
+              <text x="408" y="298" text-anchor="middle" class="svg-mono" font-size="9.5">yolo11n-pose.pt</text>
+              <text x="408" y="316" text-anchor="middle" class="svg-mono" font-size="9">imgsz: 640</text>
+              <text x="408" y="334" text-anchor="middle" font-size="9">Keypoints + Skel</text>
+              <text x="408" y="354" text-anchor="middle" class="svg-mono" font-size="9">internal:8000</text>
+              <text x="408" y="372" text-anchor="middle" class="svg-mono" font-size="9" fill="#008f39">POST /infer</text>
+            </g>
+
+            <g class="svg-node" data-node="cls">
+              <rect x="498" y="254" width="132" height="132" rx="2" />
+              <text x="564" y="280" text-anchor="middle" font-size="12" font-weight="700">Classification</text>
+              <text x="564" y="298" text-anchor="middle" class="svg-mono" font-size="9.5">yolo11n-cls.pt</text>
+              <text x="564" y="316" text-anchor="middle" class="svg-mono" font-size="9">imgsz: 224</text>
+              <text x="564" y="334" text-anchor="middle" class="svg-mono" font-size="9">Ranked Classes</text>
+              <text x="564" y="354" text-anchor="middle" class="svg-mono" font-size="9">internal:8000</text>
+              <text x="564" y="372" text-anchor="middle" class="svg-mono" font-size="9" fill="#008f39">POST /infer</text>
+            </g>
+
+            <g class="svg-node" data-node="obb">
+              <rect x="654" y="254" width="132" height="132" rx="2" />
+              <text x="720" y="280" text-anchor="middle" font-size="12" font-weight="700">OBB (Oriented)</text>
+              <text x="720" y="298" text-anchor="middle" class="svg-mono" font-size="9.5">yolo11n-obb.pt</text>
+              <text x="720" y="316" text-anchor="middle" class="svg-mono" font-size="9">imgsz: 1024</text>
+              <text x="720" y="334" text-anchor="middle" class="svg-mono" font-size="9">Rotated Boxes</text>
+              <text x="720" y="354" text-anchor="middle" class="svg-mono" font-size="9">internal:8000</text>
+              <text x="720" y="372" text-anchor="middle" class="svg-mono" font-size="9" fill="#008f39">POST /infer</text>
+            </g>
+
+            <!-- Persistence & Optional Monitoring -->
+            <g class="svg-node" data-node="sqlite">
+              <rect x="44" y="456" width="210" height="40" rx="2" />
+              <text x="149" y="473" text-anchor="middle" font-size="11" font-weight="700">SQLite Job Metadata</text>
+              <text x="149" y="487" text-anchor="middle" class="svg-mono" font-size="9">Job state • progress • timestamps</text>
+            </g>
+
+            <g class="svg-node" data-node="artifacts">
+              <rect x="292" y="456" width="240" height="40" rx="2" />
+              <text x="412" y="473" text-anchor="middle" font-size="11" font-weight="700">Shared Artifact Volume</text>
+              <text x="412" y="487" text-anchor="middle" class="svg-mono" font-size="9">Opaque IDs • request-scoped • 1h TTL</text>
+            </g>
+
+            <g class="svg-node" data-node="monitoring">
+              <rect x="570" y="456" width="216" height="40" rx="2" stroke-dasharray="4 2" />
+              <text x="678" y="473" text-anchor="middle" font-size="11" font-weight="700">Optional: Prometheus / Grafana</text>
+              <text x="678" y="487" text-anchor="middle" class="svg-mono" font-size="9">Profile-gated • /metrics scrape</text>
+            </g>
+          </svg>
+        </div>
+
+        <aside class="inspector" id="nodeInspector">
+          <!-- Populated by JS -->
+        </aside>
+      </div>
+
+      <h2><span class="idx">02.1</span> Proposed Technology Stack</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Frontend Layer</h3>
+          <p class="mono" style="font-size:11.5px;">Next.js • TypeScript • Tailwind CSS • shadcn/ui • TanStack Query</p>
+          <span class="badge b">PROPOSED</span>
+        </div>
+        <div class="card">
+          <h3>Gateway &amp; Services</h3>
+          <p class="mono" style="font-size:11.5px;">Python 3.11 • FastAPI • Uvicorn • HTTPX • asyncio • Pydantic</p>
+          <span class="badge b">PROPOSED</span>
+        </div>
+        <div class="card">
+          <h3>Vision &amp; Video</h3>
+          <p class="mono" style="font-size:11.5px;">Ultralytics YOLO11 • PyTorch • OpenCV • Pillow • NumPy • FFmpeg</p>
+          <span class="badge r">LICENSE GATE BL-03</span>
+        </div>
+        <div class="card">
+          <h3>Storage &amp; Jobs</h3>
+          <p class="mono" style="font-size:11.5px;">Docker named volume • SQLite job metadata • bounded asyncio job runner</p>
+          <span class="badge b">PROPOSED</span>
+        </div>
+        <div class="card">
+          <h3>Deployment</h3>
+          <p class="mono" style="font-size:11.5px;">Docker Compose (CPU baseline) • Optional NVIDIA GPU override profile</p>
+          <span class="badge b">ADR-002</span>
+        </div>
+        <div class="card">
+          <h3>Quality &amp; Ops</h3>
+          <p class="mono" style="font-size:11.5px;">Pytest • Playwright • Locust • GitHub Actions • Trivy • Optional Prom/Grafana</p>
+          <span class="badge b">PROPOSED</span>
+        </div>
+      </div>
+
+      <h2><span class="idx">02.2</span> Proposed Architecture Decision Records (ADRs)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Proposed Decision</th><th>Rationale</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono"><strong>ADR-001</strong></td><td>Five independent task services behind one gateway</td><td>Matches PRD; supports independent versioning &amp; failure isolation</td><td><span class="badge b">PROPOSED</span></td></tr>
+            <tr><td class="mono"><strong>ADR-002</strong></td><td>CPU-compatible Compose baseline; optional measured GPU profile</td><td>Portable starting point; host VRAM fit remains to be proved (BL-05)</td><td><span class="badge b">PROPOSED</span></td></tr>
+            <tr><td class="mono"><strong>ADR-003</strong></td><td>Synchronous image inference &amp; bounded async video jobs</td><td>Keeps long video work outside HTTP request lifetime</td><td><span class="badge b">PROPOSED</span></td></tr>
+            <tr><td class="mono"><strong>ADR-004</strong></td><td>Preserve per-model status and errors in aggregate response</td><td>Required for partial success (FR-028, FR-029)</td><td><span class="badge b">PROPOSED</span></td></tr>
+            <tr><td class="mono"><strong>ADR-005</strong></td><td>Establish local release baseline before external deployment features</td><td>Scope/auth/threat model must precede public exposure (BL-01, BL-07)</td><td><span class="badge b">PROPOSED</span></td></tr>
+            <tr><td class="mono"><strong>ADR-006</strong></td><td>Compare PyTorch baseline vs ONNXRuntime / OpenCV-DNN CPU workers</td><td>Local Ultralytics <code>examples/python/ONNXRuntime/</code> supports all 5 tasks; smaller CPU image &amp; faster cold start</td><td><span class="badge b">PROPOSED</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 03. SYSTEM DESIGN -->
+    <section id="sysdesign" class="section">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow">03 / Detailed System Design</div>
+          <h1>Lifecycles, Limits, Concurrency &amp; Security</h1>
+        </div>
+        <span class="badge r">LIMITS = HYPOTHESES PENDING MEASUREMENT</span>
+      </div>
+
+      <h2><span class="idx">03.1</span> Model Service Internal Lifecycle</h2>
+      <p>Each of the five containers owns its full ML pipeline — preprocessing, inference, postprocessing, and artifact rendering — with zero shared mutable state between model services.</p>
+      <div class="lifecycle-strip">
+        <div class="lc-node accent-b">
+          <div class="lc-step">01</div>
+          <div class="lc-name">Load Once</div>
+          <div class="lc-desc">Verify checksum &amp; load pinned weights at startup.</div>
+        </div>
+        <div class="lc-node accent-b">
+          <div class="lc-step">02</div>
+          <div class="lc-name">Warm Up</div>
+          <div class="lc-desc">Execute dry run to avoid cold first-request spike.</div>
+        </div>
+        <div class="lc-node accent-g">
+          <div class="lc-step">03</div>
+          <div class="lc-name">Ready Probe</div>
+          <div class="lc-desc"><code>/health/ready</code> returns 200 only after load.</div>
+        </div>
+        <div class="lc-node">
+          <div class="lc-step">04</div>
+          <div class="lc-name">Decode Once</div>
+          <div class="lc-desc">Validate pixels; avoid duplicate color conversions.</div>
+        </div>
+        <div class="lc-node accent-b">
+          <div class="lc-step">05</div>
+          <div class="lc-name">Bounded Infer</div>
+          <div class="lc-desc">Single inference slot (no event-loop blocking).</div>
+        </div>
+        <div class="lc-node">
+          <div class="lc-step">06</div>
+          <div class="lc-name">Map Schema</div>
+          <div class="lc-desc">Convert raw tensors to task-specific JSON contract.</div>
+        </div>
+        <div class="lc-node">
+          <div class="lc-step">07</div>
+          <div class="lc-name">Render Artifact</div>
+          <div class="lc-desc">Write annotated media under request-scoped ID.</div>
+        </div>
+        <div class="lc-node accent-g">
+          <div class="lc-step">08</div>
+          <div class="lc-name">Return &amp; Metadata</div>
+          <div class="lc-desc">Timing, model version, device, opaque artifact ref.</div>
+        </div>
+      </div>
+
+      <h2><span class="idx">03.2</span> Proposed Operating Limits &amp; Resource Policy</h2>
+      <div class="callout">
+        <div class="callout-title">Measurement Warning</div>
+        Values below are PRD draft hypotheses — <strong>not</strong> approved production SLOs. Re-baseline against the actual host during Sprint 1 (<code>VM-003</code>) and Sprint 7 benchmarks (<code>BM-001</code>–<code>BM-014</code>).
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Control Parameter</th><th>PRD Proposed Value</th><th>Enforcement Point</th><th>HTTP / Behavior When Exceeded</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Max image size</td><td class="mono">10 MB</td><td>Gateway upload validator</td><td><span class="badge r">413 Payload Too Large</span></td></tr>
+            <tr><td>Max video size / duration / res</td><td class="mono">50 MB / 15 s / 1080p</td><td>Gateway + FFmpeg probe</td><td><span class="badge r">413 / 422</span></td></tr>
+            <tr><td>Decoded pixel cap</td><td class="mono">TBD (Sprint 1)</td><td>Image / video decode guard</td><td><span class="badge r">422 Unprocessable</span> (pixel bomb guard)</td></tr>
+            <tr><td>Video sampled FPS</td><td class="mono">5 FPS initial</td><td>Job runner decoder</td><td>Disclosed in output metadata</td></tr>
+            <tr><td>Gateway in-flight requests</td><td class="mono">4 concurrent</td><td>Gateway semaphore</td><td><span class="badge r">429 Capacity Exceeded</span></td></tr>
+            <tr><td>Active video jobs</td><td class="mono">1 concurrent job</td><td>Bounded job runner queue</td><td><span class="badge r">429 / Queued</span></td></tr>
+            <tr><td>Per-model inference slots</td><td class="mono">1 inference / model</td><td>Model worker semaphore</td><td>Bounded wait or timeout</td></tr>
+            <tr><td>Image service deadline</td><td class="mono">30 seconds</td><td>HTTPX / asyncio timeout</td><td>Model error in envelope; siblings survive</td></tr>
+            <tr><td>Artifact retention TTL</td><td class="mono">1 hour</td><td>Scheduled cleanup task</td><td><span class="badge muted">404 / Expired</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2><span class="idx">03.3</span> Fault Tolerance &amp; Async Video State Machine</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Fault Isolation Policy</h3>
+          <p><strong>No automatic inference retries</strong> by default to prevent cascading load on slow workers.</p>
+          <p><strong>Partial success preserved:</strong> if 4 models return <code>ok</code> and 1 times out, gateway returns HTTP <code>200</code> with <code>status: "partial"</code> and a structured safe error for the failed model.</p>
+          <p><strong style="color:var(--r);">Important caveat:</strong> an HTTP client timeout does <em>not</em> prove GPU/CPU inference stopped inside the worker. Worker slots must track execution completion.</p>
+          <p><strong>Gateway readiness:</strong> <code>/health/ready</code> stays <code>200</code> even if an individual model service is unavailable; per-model readiness is exposed separately via <code>/api/v1/models/health</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Video Job State Machine (SQLite)</h3>
+          <svg viewBox="0 0 420 175" width="100%" aria-label="Video job state machine">
+            <rect x="8" y="24" width="90" height="36" fill="var(--bg)" stroke="var(--b)" stroke-width="1.5" />
+            <text x="53" y="46" text-anchor="middle" class="svg-mono" font-size="10" font-weight="700">QUEUED</text>
+
+            <line x1="98" y1="42" x2="144" y2="42" stroke="var(--b)" stroke-width="1.5" />
+            <polygon points="144,38 152,42 144,46" fill="var(--b)" />
+
+            <rect x="152" y="24" width="100" height="36" fill="var(--b-bg)" stroke="var(--b)" stroke-width="1.5" />
+            <text x="202" y="46" text-anchor="middle" class="svg-mono" font-size="10" font-weight="700">RUNNING</text>
+
+            <!-- To COMPLETED -->
+            <line x1="252" y1="34" x2="298" y2="24" stroke="var(--g)" stroke-width="1.5" />
+            <rect x="298" y="8" width="112" height="32" fill="var(--g-bg)" stroke="var(--g)" stroke-width="1.5" />
+            <text x="354" y="28" text-anchor="middle" class="svg-mono" font-size="10" font-weight="700">COMPLETED</text>
+
+            <!-- To PARTIAL -->
+            <line x1="252" y1="42" x2="298" y2="68" stroke="var(--b)" stroke-width="1.5" />
+            <rect x="298" y="54" width="112" height="32" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5" />
+            <text x="354" y="74" text-anchor="middle" class="svg-mono" font-size="10" font-weight="700">PARTIAL</text>
+
+            <!-- To FAILED -->
+            <line x1="252" y1="52" x2="298" y2="112" stroke="var(--r)" stroke-width="1.5" />
+            <rect x="298" y="100" width="112" height="32" fill="var(--r-bg)" stroke="var(--r)" stroke-width="1.5" />
+            <text x="354" y="120" text-anchor="middle" class="svg-mono" font-size="10" font-weight="700">FAILED</text>
+
+            <!-- Restart rule -->
+            <rect x="8" y="106" width="234" height="54" fill="var(--bg-subtle)" stroke="var(--border)" />
+            <text x="18" y="124" class="svg-mono" font-size="9.5" font-weight="700">RESTART SEMANTICS</text>
+            <text x="18" y="140" class="svg-mono" font-size="9">Interrupted QUEUED/RUNNING jobs</text>
+            <text x="18" y="152" class="svg-mono" font-size="9" fill="#dc0000">marked FAILED on gateway startup.</text>
+          </svg>
+        </div>
+      </div>
+
+      <h2><span class="idx">03.4</span> Security &amp; Trust Boundary Checklist</h2>
+      <div class="checklist">
+        <div class="check-item"><div class="check-box g"></div><div><strong>Localhost Binding:</strong> Expose only frontend (:3000) and gateway (:8000) on host loopback for demo.</div></div>
+        <div class="check-item"><div class="check-box g"></div><div><strong>Private Worker Network:</strong> Five model containers stay unreachable from host / external network.</div></div>
+        <div class="check-item"><div class="check-box b"></div><div><strong>Actual Decode Validation:</strong> Check magic bytes &amp; actually decode image/video — never trust extension or Content-Type header.</div></div>
+        <div class="check-item"><div class="check-box b"></div><div><strong>Opaque Artifact IDs:</strong> Serve artifacts via UUID/opaque tokens with strict path containment against traversal.</div></div>
+        <div class="check-item"><div class="check-box r"></div><div><strong>No Sensitive Leaks:</strong> Strip internal filesystem paths, env secrets, and Python stack traces from error responses.</div></div>
+        <div class="check-item"><div class="check-box r"></div><div><strong>Supply Chain &amp; Scans:</strong> Pin package versions, verify weight checksums, run Trivy image scans in CI.</div></div>
+      </div>
+    </section>
+
+    <!-- 04. USER FLOWS & USE CASES -->
+    <section id="flows" class="section">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow">04 / Interactive Flows &amp; UML Use Cases</div>
+          <h1>User Journeys &amp; Use-Case Diagram</h1>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="badge b">INTERACTIVE SIMULATOR</span>
+          <span class="badge muted">FR-001 – FR-035</span>
+        </div>
+      </div>
+
+      <h2><span class="idx">04.1</span> Interactive Flow Simulator</h2>
+      <div class="diagram-box">
+        <div class="diagram-toolbar">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-b active" data-flow="image">UF-01 Image Inference</button>
+            <button class="btn btn-sm btn-b" data-flow="video">UF-02 Video Job (202)</button>
+            <button class="btn btn-sm btn-r" data-flow="failure">UF-03 Partial Failure</button>
+            <button class="btn btn-sm btn-g" data-flow="operator">UF-04 Operator Health</button>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm" id="flowPrev">← Prev</button>
+            <button class="btn btn-sm btn-b" id="flowPlay">▶ Play</button>
+            <button class="btn btn-sm" id="flowNext">Next →</button>
+          </div>
+        </div>
+
+        <div id="flowSummary" class="mono" style="font-size:11.5px;color:var(--fg-soft);margin-bottom:10px;"></div>
+        <div id="flowSteps" class="flow-steps"></div>
+        <div id="flowDetail" class="card strong" style="margin-top:12px;"></div>
+      </div>
+
+      <h2><span class="idx">04.2</span> UML-Style Use-Case Diagram (Click any Use Case)</h2>
+      <div class="arch-layout">
+        <div class="diagram-box">
+          <svg id="useCaseSvg" viewBox="0 0 740 460" width="100%" role="img" aria-label="VisionMesh AI Use Case Diagram">
+            <!-- System Boundary -->
+            <rect x="155" y="18" width="430" height="424" fill="none" stroke="var(--fg)" stroke-width="1.25" />
+            <text x="370" y="38" text-anchor="middle" class="svg-mono" font-size="11" font-weight="700">SYSTEM BOUNDARY: VISIONMESH AI</text>
+
+            <!-- Actors (Left: Vision User, Evaluator | Right: Operator) -->
+            <!-- Vision User -->
+            <g>
+              <circle cx="62" cy="110" r="14" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5" />
+              <line x1="62" y1="124" x2="62" y2="164" stroke="var(--fg)" stroke-width="1.5" />
+              <line x1="40" y1="138" x2="84" y2="138" stroke="var(--fg)" stroke-width="1.5" />
+              <line x1="62" y1="164" x2="44" y2="192" stroke="var(--fg)" stroke-width="1.5" />
+              <line x1="62" y1="164" x2="80" y2="192" stroke="var(--fg)" stroke-width="1.5" />
+              <text x="62" y="210" text-anchor="middle" font-size="11" font-weight="700">Vision User</text>
+            </g>
+
+            <!-- Evaluator -->
+            <g>
+              <circle cx="62" cy="306" r="14" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5" />
+              <line x1="62" y1="320" x2="62" y2="360" stroke="var(--fg)" stroke-width="1.5" />
+              <line x1="40" y1="334" x2="84" y2="334" stroke="var(--fg)" stroke-width="1.5" />
+              <line x1="62" y1="360" x2="44" y2="388" stroke="var(--fg)" stroke-width="1.5" />
+              <line x1="62" y1="360" x2="80" y2="388" stroke="var(--fg)" stroke-width="1.5" />
+              <text x="62" y="406" text-anchor="middle" font-size="11" font-weight="700">Evaluator</text>
+            </g>
+
+            <!-- Operator -->
+            <g>
+              <circle cx="678" cy="210" r="14" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5" />
+              <line x1="678" y1="224" x2="678" y2="264" stroke="var(--fg)" stroke-width="1.5" />
+              <line x1="656" y1="238" x2="700" y2="238" stroke="var(--fg)" stroke-width="1.5" />
+              <line x1="678" y1="264" x2="660" y2="292" stroke="var(--fg)" stroke-width="1.5" />
+              <line x1="678" y1="264" x2="696" y2="292" stroke="var(--fg)" stroke-width="1.5" />
+              <text x="678" y="310" text-anchor="middle" font-size="11" font-weight="700">Developer /</text>
+              <text x="678" y="324" text-anchor="middle" font-size="11" font-weight="700">Operator</text>
+            </g>
+
+            <!-- Association lines -->
+            <g stroke="var(--border-strong)" stroke-width="0.9" opacity="0.5">
+              <line x1="88" y1="138" x2="195" y2="82" />
+              <line x1="88" y1="138" x2="195" y2="142" />
+              <line x1="88" y1="138" x2="195" y2="202" />
+              <line x1="88" y1="138" x2="195" y2="262" />
+              <line x1="88" y1="334" x2="195" y2="262" />
+              <line x1="88" y1="334" x2="195" y2="322" />
+              <line x1="88" y1="334" x2="195" y2="386" />
+              <line x1="652" y1="238" x2="545" y2="142" />
+              <line x1="652" y1="238" x2="545" y2="262" />
+              <line x1="652" y1="238" x2="545" y2="322" />
+              <line x1="652" y1="238" x2="545" y2="386" />
+            </g>
+
+            <!-- Use Case Ellipses -->
+            <g class="svg-node selected" data-uc="UC-01">
+              <ellipse cx="290" cy="82" rx="108" ry="22" />
+              <text x="290" y="86" text-anchor="middle" font-size="11" font-weight="600">UC-01 Upload &amp; Validate Media</text>
+            </g>
+            <g class="svg-node" data-uc="UC-02">
+              <ellipse cx="290" cy="142" rx="108" ry="22" />
+              <text x="290" y="146" text-anchor="middle" font-size="11" font-weight="600">UC-02 Select Models (1..5)</text>
+            </g>
+            <g class="svg-node" data-uc="UC-03">
+              <ellipse cx="290" cy="202" rx="108" ry="22" />
+              <text x="290" y="206" text-anchor="middle" font-size="11" font-weight="600">UC-03 Run Image Inference</text>
+            </g>
+            <g class="svg-node" data-uc="UC-04">
+              <ellipse cx="290" cy="262" rx="108" ry="22" />
+              <text x="290" y="266" text-anchor="middle" font-size="11" font-weight="600">UC-04 Compare Visuals &amp; JSON</text>
+            </g>
+            <g class="svg-node" data-uc="UC-05">
+              <ellipse cx="290" cy="322" rx="108" ry="22" />
+              <text x="290" y="326" text-anchor="middle" font-size="11" font-weight="600">UC-05 Inspect Eval &amp; Benchmarks</text>
+            </g>
+            <g class="svg-node" data-uc="UC-06">
+              <ellipse cx="290" cy="386" rx="108" ry="22" />
+              <text x="290" y="390" text-anchor="middle" font-size="11" font-weight="600">UC-06 Submit Short-Video Job</text>
+            </g>
+
+            <!-- Right column -->
+            <g class="svg-node" data-uc="UC-07">
+              <ellipse cx="485" cy="142" rx="86" ry="22" />
+              <text x="485" y="146" text-anchor="middle" font-size="10.5" font-weight="600">UC-07 Isolate Failure</text>
+            </g>
+            <g class="svg-node" data-uc="UC-08">
+              <ellipse cx="485" cy="262" rx="86" ry="22" />
+              <text x="485" y="266" text-anchor="middle" font-size="10.5" font-weight="600">UC-08 Monitor Health</text>
+            </g>
+            <g class="svg-node" data-uc="UC-09">
+              <ellipse cx="485" cy="322" rx="86" ry="22" />
+              <text x="485" y="326" text-anchor="middle" font-size="10.5" font-weight="600">UC-09 Clean Deploy</text>
+            </g>
+            <g class="svg-node" data-uc="UC-10">
+              <ellipse cx="485" cy="386" rx="86" ry="22" />
+              <text x="485" y="390" text-anchor="middle" font-size="10.5" font-weight="600">UC-10 Update Service</text>
+            </g>
+          </svg>
+        </div>
+
+        <aside class="inspector" id="ucInspector"></aside>
+      </div>
+
+      <h2><span class="idx">04.3</span> PRD Business Rules</h2>
+      <div class="checklist">
+        <div class="check-item"><div class="check-box r"></div><div>Reject empty model selections, unknown model IDs, and oversized media before dispatch.</div></div>
+        <div class="check-item"><div class="check-box b"></div><div>Deduplicate repeated model IDs so each selected service is invoked at most once.</div></div>
+        <div class="check-item"><div class="check-box b"></div><div>Assign unique opaque <code>request_id</code> and <code>artifact_id</code> values; never expose host paths.</div></div>
+        <div class="check-item"><div class="check-box g"></div><div>Distinguish a successful empty prediction (<code>0</code> detections, <code>status: "ok"</code>) from a failed inference.</div></div>
+      </div>
+    </section>
+
+    <!-- 05. API & SCHEMAS -->
+    <section id="api" class="section">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow">05 / API Contract Specification (PRD v1.0)</div>
+          <h1>Gateway &amp; Internal Service API Explorer</h1>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="badge g">GET = READ / PROBE</span>
+          <span class="badge b">POST = INFER / JOB</span>
+        </div>
+      </div>
+
+      <div class="api-layout">
+        <div class="api-list" id="apiList"></div>
+        <div class="api-detail" id="apiDetail"></div>
+      </div>
+
+      <h2><span class="idx">05.1</span> Unified Response Envelope (Interactive States)</h2>
+      <div class="tabs" id="envelopeTabs">
+        <button class="tab-btn active" data-env="ok">200 Full Success</button>
+        <button class="tab-btn" data-env="partial">200 Partial / Degraded (OBB Timeout)</button>
+        <button class="tab-btn" data-env="empty">200 Valid Empty Prediction</button>
+      </div>
+      <pre class="code-block" id="envelopeCode"></pre>
+
+      <h2><span class="idx">05.2</span> Task-Specific Prediction Schemas</h2>
+      <div class="tabs" id="schemaTabs">
+        <button class="tab-btn active" data-schema="detect">Detection</button>
+        <button class="tab-btn" data-schema="seg">Segmentation</button>
+        <button class="tab-btn" data-schema="pose">Pose</button>
+        <button class="tab-btn" data-schema="cls">Classification</button>
+        <button class="tab-btn" data-schema="obb">OBB (Rotated)</button>
+      </div>
+      <pre class="code-block" id="schemaCode"></pre>
+
+      <h2><span class="idx">05.3</span> HTTP Status Code Contract</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Code</th><th>Meaning</th><th>When Returned</th><th>Client Action</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="badge g">200</span></td><td>OK / Partial Success</td><td>Image inference succeeded or survived sibling failure</td><td>Inspect per-model <code>status</code></td></tr>
+            <tr><td><span class="badge b">202</span></td><td>Accepted</td><td>Short video validated and queued as async job</td><td>Poll <code>GET /api/v1/jobs/{id}</code></td></tr>
+            <tr><td><span class="badge r">400</span></td><td>Bad Request</td><td>Empty selection, unknown model ID, invalid threshold</td><td>Fix request parameters</td></tr>
+            <tr><td><span class="badge r">413</span></td><td>Payload Too Large</td><td>Exceeds proposed 10 MB image / 50 MB video limit</td><td>Resize or shorten media</td></tr>
+            <tr><td><span class="badge r">415</span></td><td>Unsupported Media Type</td><td>Format other than JPEG/PNG/WebP or MP4</td><td>Convert media format</td></tr>
+            <tr><td><span class="badge r">422</span></td><td>Unprocessable Entity</td><td>Corrupt bytes, undecodable file, or pixel-limit breach</td><td>Provide valid media</td></tr>
+            <tr><td><span class="badge r">429</span></td><td>Too Many Requests</td><td>Gateway in-flight cap (4) or video queue full</td><td>Backoff and retry later</td></tr>
+            <tr><td><span class="badge r">500</span></td><td>Internal Server Error</td><td>Unexpected gateway failure (no stack trace leaked)</td><td>Check logs by <code>request_id</code></td></tr>
+            <tr><td><span class="badge r">503</span></td><td>Service Unavailable</td><td>Zero requested model services available</td><td>Check <code>/api/v1/models/health</code></td></tr>
+            <tr><td><span class="badge r">504</span></td><td>Gateway Timeout</td><td>Overall request deadline exceeded</td><td>Retry with fewer models</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 06. MODELS & EVALUATION -->
+    <section id="models" class="section">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow">06 / Model Strategy &amp; Evaluation Plan</div>
+          <h1>Five Task Services &amp; Evidence Gate</h1>
+        </div>
+        <span class="badge r">AGPL-3.0 CHECK (BL-03)</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Service</th><th>PRD Weight (YOLO11 / YOLO26*)</th><th>Input</th><th>Starter YAML (Local Ultralytics)</th><th>Full Dataset &amp; Metric</th><th>Starter Baseline</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Detection</strong></td><td class="mono">yolo11n.pt / yolo26n.pt</td><td class="mono">640</td><td class="mono">coco128.yaml (<strong>7 MB</strong>)</td><td>COCO (20.3 GB) / box mAP50–95</td><td class="mono">100–128 imgs</td></tr>
+            <tr><td><strong>Segmentation</strong></td><td class="mono">yolo11n-seg / yolo26n-seg</td><td class="mono">640</td><td class="mono">coco128-seg.yaml (<strong>7 MB</strong>)</td><td>COCO / mask mAP50–95</td><td class="mono">100–128 imgs</td></tr>
+            <tr><td><strong>Pose</strong></td><td class="mono">yolo11n-pose / yolo26n-pose</td><td class="mono">640</td><td class="mono">coco8-pose.yaml (<strong>1 MB</strong>, 17 kpts)</td><td>COCO Keypoints (20.2 GB) / OKS mAP</td><td class="mono">8 smoke / 100 eval</td></tr>
+            <tr><td><strong>Classification</strong></td><td class="mono">yolo11n-cls / yolo26n-cls</td><td class="mono">224</td><td class="mono" style="color:var(--r);">None in repo (need subset)</td><td>ImageNet (144 GB) / Top-1 &amp; Top-5</td><td class="mono">200 imgs</td></tr>
+            <tr><td><strong>OBB</strong></td><td class="mono">yolo11n-obb / yolo26n-obb</td><td class="mono">1024</td><td class="mono">dota128.yaml (<strong>34 MB</strong> aerial)</td><td>DOTAv1 (2 GB) / rotated-box mAP</td><td class="mono">100–128 imgs</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout g" style="margin-top:14px;">
+        <div class="callout-title">Reusable Resources Verified in C:\Users\omgho\OneDrive\Desktop\ultralytics</div>
+        <strong>Starter YAMLs (~49 MB total):</strong> <code>coco128</code>, <code>coco128-seg</code>, <code>coco8-pose</code>, <code>dota128</code> (note: <code>coco128</code> reuses <code>train2017</code> for val — smoke/baseline only). &nbsp;|&nbsp;
+        <strong>Smoke assets:</strong> <code>bus.jpg</code> (137 KB), <code>zidane.jpg</code> (50 KB). &nbsp;|&nbsp;
+        <strong>CPU backends:</strong> <code>examples/python/ONNXRuntime/</code> &amp; <code>OpenCV-DNN/</code> (all 5 tasks via <code>opset=12</code>). &nbsp;|&nbsp;
+        <strong>Docker:</strong> <code>Dockerfile-cpu</code>, <code>Dockerfile-export</code>, <code>Dockerfile-runner-cpu</code>.
+      </div>
+
+      <div class="grid-2" style="margin-top:16px;">
+        <div class="callout r">
+          <div class="callout-title">Licensing &amp; Family Note (Research Verified)</div>
+          Ultralytics documents YOLO11 across all five tasks and lists <strong>YOLO26</strong> as newest (<code>BL-09</code>).
+          YOLO11 and the Ultralytics package are available under <strong>AGPL-3.0</strong>; closed-source commercial use requires an
+          Enterprise License unless another agreement grants rights (<code>BL-03</code>). Verify exact artifact terms before redistribution.
+        </div>
+        <div class="callout b">
+          <div class="callout-title">Evaluation Interpretation Guardrails</div>
+          OBB on <strong>DOTA</strong> is aerial-imagery evidence — not a general-photo claim.
+          Classification Top-1/Top-5 is not comparable with COCO mAP or DOTA OBB.
+          Starter counts (100/200) are smoke baselines, not broad statistical accuracy claims.
+        </div>
+      </div>
+
+      <h2><span class="idx">06.1</span> Required Evaluation Artifacts per Service</h2>
+      <div class="checklist">
+        <div class="check-item"><div class="check-box"></div><div>Model card with task, weights, input size, device, and known limitations</div></div>
+        <div class="check-item"><div class="check-box"></div><div>Dataset manifest (version, URL, access date, license, sample IDs, split)</div></div>
+        <div class="check-item"><div class="check-box"></div><div>Exact evaluation config, command, and software/checksum lock record</div></div>
+        <div class="check-item"><div class="check-box"></div><div>Machine-readable JSON summary + human-readable report + smoke evidence</div></div>
+      </div>
+    </section>
+
+    <!-- 07. ROADMAP, SPRINT 1, BLOCKERS & QUALITY -->
+    <section id="delivery" class="section">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow">07 / Agile Roadmap, Sprint 1 &amp; Verification</div>
+          <h1>Sprint Plan, Blockers &amp; Quality Gates</h1>
+        </div>
+        <span class="badge muted">RE-ESTIMATE AFTER SPRINT 1</span>
+      </div>
+
+      <h2><span class="idx">07.1</span> Eight Mini-Sprint Roadmap (Click Sprint to Inspect)</h2>
+      <div class="grid-4" id="sprintGrid"></div>
+      <div class="card strong" id="sprintDetail" style="margin-top:12px;"></div>
+
+      <h2><span class="idx">07.2</span> Open Blockers (BL-01 to BL-10) &amp; Filterable Backlog</h2>
+      <div class="filter-bar">
+        <input type="text" class="input" id="blockerSearch" placeholder="Filter blockers or IDs..." />
+        <button class="btn btn-sm active" data-bfilter="all">All (10)</button>
+        <button class="btn btn-sm btn-r" data-bfilter="product">Product Owner</button>
+        <button class="btn btn-sm btn-b" data-bfilter="eng">Engineering / ML</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Open Question</th><th>Impact</th><th>Needed From</th><th>State</th></tr>
+          </thead>
+          <tbody id="blockerBody"></tbody>
+        </table>
+      </div>
+
+      <h2><span class="idx">07.3</span> Sprint 1 Execution Plan (v0.1.0 Foundation)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Work Item</th><th>FR/NFR Links</th><th>Exit Evidence</th><th>State</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono"><strong>VM-001</strong></td><td>Confirm user, deployment target, scope &amp; P0</td><td class="mono">FR-001–035</td><td>Written scope decision</td><td><span class="badge r">BLOCKED</span></td></tr>
+            <tr><td class="mono"><strong>VM-002</strong></td><td>Resolve package/weight licensing &amp; pinning</td><td class="mono">NFR-008, 013</td><td>License route &amp; terms</td><td><span class="badge r">BLOCKED</span></td></tr>
+            <tr><td class="mono"><strong>VM-003</strong></td><td>Inventory host; run model feasibility smoke</td><td class="mono">NFR-005–009</td><td>Host spec + smoke output</td><td><span class="badge r">BLOCKED</span></td></tr>
+            <tr><td class="mono"><strong>VM-004</strong></td><td>Define versioned request/result/error schemas</td><td class="mono">FR-021, 028–029</td><td>OpenAPI / Pydantic schemas</td><td><span class="badge muted">NOT STARTED</span></td></tr>
+            <tr><td class="mono"><strong>VM-005</strong></td><td>Establish repo, Compose skeleton &amp; CI</td><td class="mono">NFR-007, 008, 014, 015</td><td>Clean checkout builds</td><td><span class="badge muted">NOT STARTED</span></td></tr>
+            <tr><td class="mono"><strong>VM-026</strong></td><td>Approve accuracy/latency targets after baseline</td><td class="mono">NFR-005</td><td>Approved thresholds (S1/S7)</td><td><span class="badge r">BLOCKED</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2><span class="idx">07.4</span> Benchmark Matrix (BM-001 to BM-014) &amp; Verification Layers</h2>
+      <div class="grid-2">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>IDs</th><th>Scenario</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">BM-001</td><td>1 model, 1 user</td></tr>
+              <tr><td class="mono">BM-002 / 003</td><td>5 models sequential vs parallel</td></tr>
+              <tr><td class="mono">BM-004 / 005 / 006</td><td>1 model @5u • Multi @5u • Multi @10u</td></tr>
+              <tr><td class="mono">BM-007 / 008</td><td>Stress @20u (bounded) • Stability @5u</td></tr>
+              <tr><td class="mono">BM-009 / 010</td><td>Cold start + 1st infer • Warm inference</td></tr>
+              <tr><td class="mono">BM-011 / 012</td><td>1 unavailable model • Short video</td></tr>
+              <tr><td class="mono">BM-013 / 014</td><td>Mixed img/video load • CPU vs GPU</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Test Layer</th><th>Coverage</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Unit</strong></td><td>Validators, adapters, aggregation, job state</td></tr>
+              <tr><td><strong>Contract</strong></td><td>Gateway &amp; 5 service schemas</td></tr>
+              <tr><td><strong>Integration</strong></td><td>Compose network, routing, artifacts, jobs</td></tr>
+              <tr><td><strong>Resilience</strong></td><td>Crash/timeout, overload, restart, partial OK</td></tr>
+              <tr><td><strong>UI</strong></td><td>Keyboard, upload, select, progress, JSON</td></tr>
+              <tr><td><strong>Model Quality</strong></td><td>5 reproducible task-specific eval reports</td></tr>
+              <tr><td><strong>Performance &amp; Security</strong></td><td>p50/p95/p99, Trivy, decode limits, traversal</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
