@@ -316,11 +316,21 @@ async def infer_image(
 async def infer_video(
     file: UploadFile = File(...),
     models: List[str] = Form(...),
+    output_fps: int = Form(default=24),
+    max_frames: int = Form(default=30),
 ):
     try:
         selected_ids = _parse_model_list(models)
     except ValueError as exc:
         return _error_response(400, "INVALID_SELECTION", str(exc), retryable=False)
+
+    if not (1 <= output_fps <= 30) or not (5 <= max_frames <= 120):
+        return _error_response(
+            400,
+            "INVALID_VIDEO_PARAMS",
+            "output_fps must be between 1 and 30; max_frames must be between 5 and 120.",
+            retryable=False,
+        )
 
     if JOBS.has_active_job():
         return _error_response(
@@ -339,7 +349,7 @@ async def infer_video(
     ARTIFACTS.save(raw, "video/mp4", prefix="art_vid_in")
     job = JOBS.create_job(
         model_ids=[m.value for m in selected_ids],
-        sampled_fps=settings.video_sampled_fps,
+        sampled_fps=output_fps,
     )
     asyncio.create_task(
         run_video_job(
@@ -351,7 +361,8 @@ async def infer_video(
             artifact_store=ARTIFACTS,
             artifact_dir=settings.artifact_dir,
             sampled_fps=settings.video_sampled_fps,
-            max_frames=30,
+            max_frames=max_frames,
+            output_fps=output_fps,
             timeout_seconds=settings.image_deadline_seconds,
         )
     )
@@ -360,7 +371,8 @@ async def infer_video(
         content={
             "job_id": job.job_id,
             "status": job.status.value,
-            "sampled_fps": job.sampled_fps,
+            "sampled_fps": output_fps,
+            "max_frames": max_frames,
             "poll_url": f"/api/v1/jobs/{job.job_id}",
         },
     )

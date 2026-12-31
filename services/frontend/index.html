@@ -63,13 +63,26 @@
           </div>
           <div id="modelList" class="model-list"></div>
 
-          <details class="advanced">
+          <details class="advanced" open>
             <summary>Advanced options</summary>
             <label class="slider-row">
               <span>Confidence threshold</span>
               <input id="confInput" type="range" min="0.05" max="0.95" step="0.05" value="0.25" />
               <strong id="confVal">0.25</strong>
             </label>
+            <div id="videoOptions" hidden>
+              <label class="slider-row">
+                <span>Output FPS</span>
+                <input id="videoFpsInput" type="range" min="1" max="30" step="1" value="24" />
+                <strong id="videoFpsVal">24</strong>
+              </label>
+              <label class="slider-row">
+                <span>Sampled frames</span>
+                <input id="videoFramesInput" type="range" min="5" max="120" step="5" value="30" />
+                <strong id="videoFramesVal">30</strong>
+              </label>
+              <div id="videoEtaText" class="hint" style="margin-top:6px;">Est. render time: ~21s on CPU (YOLO26s)</div>
+            </div>
           </details>
 
           <button id="runBtn" class="btn-primary" type="button" disabled>Run inference →</button>

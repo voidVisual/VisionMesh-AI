@@ -71,7 +71,17 @@ def test_video_endpoint_202_queue_limit_and_409_results(tmp_path, monkeypatch):
     )
     assert r1.status_code == 202
     job_id = r1.json()["job_id"]
-    assert r1.json()["sampled_fps"] == 5
+    assert r1.json()["sampled_fps"] == 24
+    assert r1.json()["max_frames"] == 30
+
+    # Invalid video params rejected cleanly with 400
+    r_bad = client.post(
+        "/api/v1/inference/video",
+        files={"file": ("clip_bad.mp4", FAKE_MP4, "video/mp4")},
+        data={"models": "detect", "output_fps": "60"},
+    )
+    assert r_bad.status_code == 400
+    assert r_bad.json()["error"]["code"] == "INVALID_VIDEO_PARAMS"
 
     # Second concurrent video job rejected with 429 (limit: 1)
     r2 = client.post(

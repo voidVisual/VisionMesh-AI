@@ -34,8 +34,19 @@ function getSelectedModelIds() {
   return Array.from(document.querySelectorAll("input[name='model']:checked")).map(i => i.value);
 }
 
+function updateVideoEta() {
+  const frames = Number(document.getElementById("videoFramesInput").value || 30);
+  const fps = Number(document.getElementById("videoFpsInput").value || 24);
+  const modelCount = Math.max(1, getSelectedModelIds().length);
+  // Based on live YOLO26s CPU benchmark (~0.71s/frame at 5 parallel models)
+  const perFrameS = 0.25 + modelCount * 0.092;
+  const estS = Math.round(frames * perFrameS);
+  document.getElementById("videoEtaText").textContent = `Output: ${fps} FPS · ${frames} sampled frames · est. ~${estS}s on CPU`;
+}
+
 function updateRunButton() {
   runBtn.disabled = !(selectedFile && getSelectedModelIds().length > 0);
+  updateVideoEta();
 }
 
 function renderModels() {
@@ -118,6 +129,14 @@ document.getElementById("selectAllBtn").addEventListener("click", () => {
 document.getElementById("confInput").addEventListener("input", e => {
   document.getElementById("confVal").textContent = Number(e.target.value).toFixed(2);
 });
+document.getElementById("videoFpsInput").addEventListener("input", e => {
+  document.getElementById("videoFpsVal").textContent = e.target.value;
+  updateVideoEta();
+});
+document.getElementById("videoFramesInput").addEventListener("input", e => {
+  document.getElementById("videoFramesVal").textContent = e.target.value;
+  updateVideoEta();
+});
 document.getElementById("refreshHealthBtn").addEventListener("click", fetchStatus);
 document.querySelectorAll(".tab[data-mode]").forEach(btn => {
   btn.addEventListener("click", () => {
@@ -127,7 +146,8 @@ document.querySelectorAll(".tab[data-mode]").forEach(btn => {
       b.setAttribute("aria-selected", String(b === btn));
     });
     fileInput.accept = mode === "image" ? "image/jpeg,image/png,image/webp" : "video/mp4";
-    document.getElementById("modeHint").textContent = mode === "image" ? "JPEG, PNG or WebP · up to 10 MB" : "MP4 · up to 50 MB, 15s, 5 sampled FPS";
+    document.getElementById("videoOptions").hidden = mode !== "video";
+    document.getElementById("modeHint").textContent = mode === "image" ? "JPEG, PNG or WebP · up to 10 MB" : "MP4 · up to 50 MB, configurable FPS & frames";
     document.getElementById("fileLimitText").textContent = mode === "image" ? "Accepted: JPEG, PNG, WebP (≤10 MB)" : "Accepted: MP4 (≤50 MB)";
     setFile(null);
   });
@@ -140,7 +160,9 @@ function renderResults(payload) {
   const isOk = ["ok", "COMPLETED"].includes(payload.status);
   pill.textContent = String(payload.status || "ok").toUpperCase();
   pill.className = isOk ? "pill ok" : "pill err";
-  document.getElementById("totalLatency").textContent = payload.total_latency_ms != null ? `${payload.total_latency_ms} ms total` : "";
+  const firstRes = Object.values(payload.results || {})[0];
+  const renderTime = firstRes && firstRes.render_time_s != null ? `Rendered in ${firstRes.render_time_s}s` : "";
+  document.getElementById("totalLatency").textContent = payload.total_latency_ms != null ? `${payload.total_latency_ms} ms total` : renderTime;
   document.getElementById("rawJson").textContent = JSON.stringify(payload, null, 2);
 
   const grid = document.getElementById("resultGrid");
@@ -157,7 +179,7 @@ function renderResults(payload) {
         ? `<video controls muted loop playsinline preload="metadata" src="${API_BASE}/api/v1/artifacts/${encodeURIComponent(r.artifact_id)}"></video>`
         : `<img src="${API_BASE}/api/v1/artifacts/${encodeURIComponent(r.artifact_id)}" alt="${id} annotated output" />`)
       : "";
-    const metaExtra = r.frames_processed ? ` · ${r.frames_processed} frames (${r.video_duration_s || "?"}s)` : "";
+    const metaExtra = r.frames_processed ? ` · ${r.frames_processed} frames @ ${r.output_fps || 24} FPS (${r.video_duration_s || "?"}s)` : "";
     const tagsHtml = preds.length > 0
       ? `<div class="pred-tags">${preds.slice(0, 6).map(p => `<span class="pred-tag">${p.label} ${typeof p.score === "number" ? p.score.toFixed(2) : ""}</span>`).join("")}${preds.length > 6 ? `<span class="pred-tag">+${preds.length - 6} more</span>` : ""}</div>`
       : `<div class="pred-tags"><span class="pred-tag">0 objects detected (valid)</span></div>`;
@@ -191,7 +213,12 @@ runBtn.addEventListener("click", async () => {
   const form = new FormData();
   form.append("file", selectedFile);
   form.append("models", ids.join(","));
-  if (mode === "image") form.append("confidence", document.getElementById("confInput").value);
+  if (mode === "image") {
+    form.append("confidence", document.getElementById("confInput").value);
+  } else {
+    form.append("output_fps", document.getElementById("videoFpsInput").value);
+    form.append("max_frames", document.getElementById("videoFramesInput").value);
+  }
 
   runBtn.disabled = true;
   runBtn.textContent = "Running…";

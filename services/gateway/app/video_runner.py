@@ -75,9 +75,10 @@ def encode_jpegs_to_h264_mp4(
     jpeg_frames: List[bytes],
     artifact_dir: Path,
     model_key: str,
-    fps: float,
+    input_fps: float,
+    output_fps: float = 24.0,
 ) -> Optional[str]:
-    """Encode annotated JPEG sequence to browser-playable H.264 MP4 (yuv420p + faststart)."""
+    """Encode annotated JPEG sequence to browser-playable H.264 MP4 at user output_fps."""
     if not jpeg_frames:
         return None
     artifact_dir.mkdir(parents=True, exist_ok=True)
@@ -89,9 +90,9 @@ def encode_jpegs_to_h264_mp4(
         "-loglevel", "error",
         "-f", "image2pipe",
         "-vcodec", "mjpeg",
-        "-framerate", str(max(1.0, fps)),
+        "-framerate", str(max(0.5, input_fps)),
         "-i", "-",
-        "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2",
+        "-vf", f"scale=trunc(iw/2)*2:trunc(ih/2)*2,fps={max(1, min(30, int(round(output_fps))))}",
         "-c:v", "libx264",
         "-preset", "veryfast",
         "-pix_fmt", "yuv420p",
@@ -173,9 +174,11 @@ async def run_video_job(
     artifact_dir: Path,
     sampled_fps: int = 5,
     max_frames: int = 30,
+    output_fps: int = 24,
     timeout_seconds: float = 30.0,
 ) -> None:
     """Sample across full video duration, run workers concurrently, and encode playable MP4s."""
+    job_t0 = time.perf_counter()
     try:
         frames, duration_s, out_fps = await asyncio.to_thread(
             extract_full_length_frames,
@@ -265,7 +268,9 @@ async def run_video_job(
                     artifact_dir,
                     mid_key,
                     out_fps,
+                    float(output_fps),
                 )
+                total_render_s = round(time.perf_counter() - job_t0, 2)
                 final_results[mid_key] = {
                     "status": "ok",
                     "model_version": slot["model_version"],
@@ -277,7 +282,8 @@ async def run_video_job(
                     "preview_artifact_id": slot["preview_artifact_id"],
                     "frames_processed": slot["frames_ok"],
                     "video_duration_s": duration_s,
-                    "output_fps": out_fps,
+                    "output_fps": output_fps if vid_art_id else out_fps,
+                    "render_time_s": total_render_s,
                     "error": None,
                 }
             else:
