@@ -9,10 +9,10 @@ Proposed work derived from PRD. P0 is subject to scope approval. No item is Done
 | VM-003 | S1 | P0 | Inventory host; run model feasibility smoke | NFR-005–009 | In progress |
 | VM-004 | S1 | P0 | Define versioned request/result/error schemas | FR-021,028–029; NFR-001,012 | Done |
 | VM-005 | S1 | P0 | Establish repo, Compose skeleton and CI | NFR-007,008,014,015 | Done |
-| VM-006 | S2 | P0 | Validate images, MIME, decode and limits | FR-001–004; NFR-013 | Not started |
-| VM-007 | S2 | P0 | Detection service and artifact | FR-010,015–017,022 | Not started |
-| VM-008 | S2 | P0 | Registry and gateway detection route | FR-018–019 | Not started |
-| VM-009 | S2 | P0 | Upload/result UI slice | FR-001,006,009,022,025 | Not started |
+| VM-006 | S2 | P0 | Validate images, MIME, decode and limits | FR-001–004; NFR-013 | Done |
+| VM-007 | S2 | P0 | Detection service and artifact | FR-010,015–017,022 | Done |
+| VM-008 | S2 | P0 | Registry and gateway detection route | FR-018–019 | Done |
+| VM-009 | S2 | P0 | Upload/result UI slice | FR-001,006,009,022,025 | In progress |
 | VM-010 | S3 | P0 | Segmentation service | FR-011,015–017,022 | Not started |
 | VM-011 | S3 | P0 | Pose service | FR-012,015–017,022 | Not started |
 | VM-012 | S3 | P0 | Concurrent fan-out, aggregation and partial failure | FR-020–021,028–029; NFR-003–006 | Not started |

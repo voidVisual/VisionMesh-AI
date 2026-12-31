@@ -42,8 +42,14 @@ services:
       - visionmesh-internal
 
   detect:
-    image: python:3.11-slim
-    command: ["sh", "-c", "echo 'Detection service lands in Sprint 2 (VM-007)' && sleep infinity"]
+    build:
+      context: .
+      dockerfile: services/detect/Dockerfile
+    environment:
+      - MODEL_WEIGHT_PATH=${DETECT_WEIGHT_PATH:-yolo11n.pt}
+      - MODEL_IMGSZ=640
+      - MODEL_DEVICE=${MODEL_DEVICE:-cpu}
+      - ARTIFACT_DIR=/data/artifacts
     volumes:
       - visionmesh-artifacts:/data/artifacts
     networks:

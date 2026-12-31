@@ -2,18 +2,18 @@
 
 As of: 2026-12-31  
 Overall state: Discovery and planning  
-Current sprint: S1 Foundation (`v0.1.0`) — In progress  
-Release: None (target `v0.1.0` after `VM-003` smoke)
+Current sprint: S2 Detection Slice (`v0.2.0`) — Complete (code & tests)  
+Release: `v0.2.0` (preceded by `v0.1.0`)
 
 ## Verified baseline
 
 | Area | State | Evidence |
 |---|---|---|
 | Product input | Available | VisionMesh_AI_PRD_Formatted.docx v1.0, draft for approval, dated 2026-12-31 |
-| Source implementation | S1 Foundation scaffold present | `packages/schemas/`, `services/gateway/`, `tests/unit/`, `.github/workflows/ci.yml`, `README.md` |
+| Source implementation | S2 Detection slice implemented | `packages/schemas/`, `services/gateway/` (`validation.py`, `artifacts.py`, `main.py`), `services/detect/` (`detector.py`, `main.py`), `tests/fixtures/{bus,zidane}.jpg` |
 | Architecture and stack | Proposed + Phase 1 portal live | `docs/phase-1/index.html` live on `http://127.0.0.1:8765/`; `ADR-001`–`ADR-006` proposed |
 | Model artifacts and datasets | Reference repo available (no weights) | Local `C:\Users\omgho\OneDrive\Desktop\ultralytics` verified (YOLO11 & YOLO26 configs, 54 dataset YAMLs, `bus.jpg`/`zidane.jpg`, Dockerfiles, ONNXRuntime examples); no `.pt`/`.onnx` weights verified |
-| Tests, benchmarks and evaluation | S1 unit tests passing | `python -m pytest -v tests/unit` → **19 passed in 0.89s** (no model/load benchmarks yet) |
+| Tests, benchmarks and evaluation | S1 + S2 tests passing | `pytest -v tests/unit` (**44 passed**) + `pytest -v services/detect/tests` (**2 passed**) = **46 passed** |
 | Deployment | Compose skeleton only | `docker-compose.yml` created; Docker CLI not detected on local host (`RTX 4050 6 GB`, `Python 3.9.7`, `torch 2.8.0+cpu`) |
 | Schedule | Estimate only | Eight three-working-day mini-sprints proposed; capacity and kickoff unknown |
 

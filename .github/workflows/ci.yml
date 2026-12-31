@@ -17,7 +17,9 @@ jobs:
         run: |
           pip install -r services/gateway/requirements.txt
           pip install -e packages/schemas
-      - name: Run unit tests
+      - name: Run gateway & schema unit tests
         run: pytest -v tests/unit
+      - name: Run detection service contract tests
+        run: pytest -v services/detect/tests
       - name: Validate Compose config
         run: docker compose config -q
