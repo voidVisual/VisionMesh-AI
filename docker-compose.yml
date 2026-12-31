@@ -95,7 +95,7 @@ services:
       context: .
       dockerfile: services/segmentation/Dockerfile
     environment:
-      - MODEL_WEIGHT_PATH=${SEGMENTATION_WEIGHT_PATH:-yolo11n-seg.pt}
+      - MODEL_WEIGHT_PATH=${SEGMENTATION_WEIGHT_PATH:-/models/yolo11n-seg.pt}
       - MODEL_IMGSZ=640
       - MODEL_DEVICE=${MODEL_DEVICE:-cpu}
       - ARTIFACT_DIR=/data/artifacts
@@ -106,7 +106,7 @@ services:
       context: .
       dockerfile: services/pose/Dockerfile
     environment:
-      - MODEL_WEIGHT_PATH=${POSE_WEIGHT_PATH:-yolo11n-pose.pt}
+      - MODEL_WEIGHT_PATH=${POSE_WEIGHT_PATH:-/models/yolo11n-pose.pt}
       - MODEL_IMGSZ=640
       - MODEL_DEVICE=${MODEL_DEVICE:-cpu}
       - ARTIFACT_DIR=/data/artifacts
@@ -117,7 +117,7 @@ services:
       context: .
       dockerfile: services/classification/Dockerfile
     environment:
-      - MODEL_WEIGHT_PATH=${CLASSIFICATION_WEIGHT_PATH:-yolo11n-cls.pt}
+      - MODEL_WEIGHT_PATH=${CLASSIFICATION_WEIGHT_PATH:-/models/yolo11n-cls.pt}
       - MODEL_IMGSZ=224
       - MODEL_DEVICE=${MODEL_DEVICE:-cpu}
       - ARTIFACT_DIR=/data/artifacts
@@ -128,7 +128,7 @@ services:
       context: .
       dockerfile: services/obb/Dockerfile
     environment:
-      - MODEL_WEIGHT_PATH=${OBB_WEIGHT_PATH:-yolo11n-obb.pt}
+      - MODEL_WEIGHT_PATH=${OBB_WEIGHT_PATH:-/models/yolo11n-obb.pt}
       - MODEL_IMGSZ=1024
       - MODEL_DEVICE=${MODEL_DEVICE:-cpu}
       - ARTIFACT_DIR=/data/artifacts
