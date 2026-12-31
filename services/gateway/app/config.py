@@ -24,6 +24,7 @@ class GatewaySettings:
     health_probe_timeout_seconds: float = float(os.getenv("HEALTH_PROBE_TIMEOUT_SECONDS", "2.0"))
     artifact_ttl_seconds: int = int(os.getenv("ARTIFACT_TTL_SECONDS", "3600"))
     artifact_dir: Path = Path(os.getenv("ARTIFACT_DIR", "./data/artifacts"))
+    jobs_db_path: Path = Path(os.getenv("JOBS_DB_PATH", "./data/jobs/jobs.sqlite3"))
 
     detect_url: str = os.getenv("DETECT_SERVICE_URL", "http://detect:8000")
     segmentation_url: str = os.getenv("SEGMENTATION_SERVICE_URL", "http://segmentation:8000")

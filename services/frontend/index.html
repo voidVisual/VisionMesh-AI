@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VisionMesh AI — Inference Workspace</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">VM</span>
+      <span>VisionMesh <span class="muted">AI</span></span>
+    </div>
+    <div class="top-status">
+      <span id="gatewayStatus" class="pill">Checking gateway…</span>
+      <button id="refreshHealthBtn" class="btn-light" type="button">Refresh Health</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="intro">
+      <div>
+        <div class="eyebrow">Inference Workspace</div>
+        <h1>Run vision models</h1>
+        <p class="subtitle">Upload an image or short MP4, select 1–5 independent model services, and inspect visual outputs, latency, health, and lossless JSON.</p>
+      </div>
+      <div class="pill" id="modelSummaryPill">0/5 ready</div>
+    </section>
+
+    <section class="card">
+      <div class="modebar">
+        <div class="tabs" role="tablist" aria-label="Media mode">
+          <button class="tab active" role="tab" aria-selected="true" data-mode="image" type="button">Image</button>
+          <button class="tab" role="tab" aria-selected="false" data-mode="video" type="button">Video (MP4)</button>
+        </div>
+        <span class="hint" id="modeHint">JPEG, PNG or WebP · up to 10 MB</span>
+      </div>
+
+      <div class="grid">
+        <div class="panel panel-left">
+          <h2>1. Add media</h2>
+          <label class="dropzone" id="dropzone" tabindex="0">
+            <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+            <strong>Drop a file here or click to browse</strong>
+            <span id="fileLimitText">Accepted: JPEG, PNG, WebP (≤10 MB)</span>
+          </label>
+          <div id="filePreviewCard" class="file-card" hidden>
+            <img id="previewImg" alt="Selected media preview" hidden />
+            <div class="file-meta">
+              <strong id="fileName"></strong>
+              <span id="fileMeta"></span>
+            </div>
+            <button id="removeFileBtn" class="btn-light" type="button">Remove</button>
+          </div>
+          <div id="errorBanner" class="error-banner" role="alert" hidden></div>
+        </div>
+
+        <div class="panel">
+          <div class="row-between">
+            <h2>2. Choose models</h2>
+            <button id="selectAllBtn" class="btn-light" type="button">Select All</button>
+          </div>
+          <div id="modelList" class="model-list"></div>
+
+          <details class="advanced">
+            <summary>Advanced options</summary>
+            <label class="slider-row">
+              <span>Confidence threshold</span>
+              <input id="confInput" type="range" min="0.05" max="0.95" step="0.05" value="0.25" />
+              <strong id="confVal">0.25</strong>
+            </label>
+          </details>
+
+          <button id="runBtn" class="btn-primary" type="button" disabled>Run inference →</button>
+          <p class="note">Gateway URL: <code id="apiBaseLabel">http://127.0.0.1:8000</code></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultsCard" class="card results-card" hidden>
+      <div class="modebar">
+        <div class="row-gap">
+          <h2>3. Results</h2>
+          <span id="resultStatusPill" class="pill">—</span>
+          <span id="totalLatency" class="hint"></span>
+        </div>
+        <button id="copyJsonBtn" class="btn-light" type="button">Copy JSON</button>
+      </div>
+      <div id="resultGrid" class="result-grid"></div>
+      <details class="json-details">
+        <summary>View raw JSON response</summary>
+        <pre id="rawJson"></pre>
+      </details>
+    </section>
+
+    <section id="jobCard" class="card results-card" hidden>
+      <div class="modebar">
+        <h2>Video Job Status</h2>
+        <span id="jobStatusPill" class="pill">QUEUED</span>
+      </div>
+      <div class="panel">
+        <p id="jobMeta" class="subtitle"></p>
+        <div class="bar-track"><div id="jobProgressBar" class="bar-fill" style="width:0%"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

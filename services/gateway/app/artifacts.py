@@ -66,6 +66,16 @@ class LocalArtifactStore:
             return None
         return resolved.read_bytes(), meta.media_type
 
+    def cleanup_expired(self) -> int:
+        """Delete expired artifacts from disk and index; returns count removed."""
+        now = time.time()
+        expired_ids = [aid for aid, meta in self._index.items() if now > meta.expires_at]
+        for aid in expired_ids:
+            meta = self._index.get(aid)
+            if meta is not None:
+                self._delete_quietly(aid, meta.path)
+        return len(expired_ids)
+
     def _ensure_contained(self, target: Path) -> None:
         if self._root not in target.parents:
             raise ValueError("Path escapes artifact root directory.")

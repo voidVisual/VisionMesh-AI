@@ -3,15 +3,19 @@ from __future__ import annotations
 import asyncio
 import time
 import uuid
+from contextlib import asynccontextmanager
 from typing import Dict, List, Optional, Tuple
 
 import httpx
 from fastapi import FastAPI, File, Form, Response, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from visionmesh_schemas import (
     AggregateResponse,
     HealthLiveResponse,
     HealthReadyResponse,
+    JobState,
+    JobStatusResponse,
     ModelHealthEntry,
     ModelId,
     ModelRegistryEntry,
@@ -25,19 +29,37 @@ from visionmesh_schemas import (
 
 from .artifacts import LocalArtifactStore
 from .config import settings
+from .jobs import SQLiteJobStore
 from .registry import build_default_registry
-from .validation import MediaValidationError, validate_image_bytes
-
-app = FastAPI(
-    title="VisionMesh AI Gateway",
-    version="0.2.0",
-    description="Central gateway: health, registry, validated image inference & opaque artifacts.",
-)
+from .validation import MediaValidationError, validate_image_bytes, validate_video_bytes
 
 REGISTRY: Dict[ModelId, ModelRegistryEntry] = build_default_registry(settings)
 ARTIFACTS = LocalArtifactStore(settings.artifact_dir, ttl_seconds=settings.artifact_ttl_seconds)
+JOBS = SQLiteJobStore(settings.jobs_db_path)
 _INFLIGHT_SEM = asyncio.Semaphore(settings.max_inflight_requests)
 _ACTIVE_INFLIGHT = 0
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Explicit PRD restart semantics: mark interrupted QUEUED/RUNNING jobs FAILED
+    JOBS.mark_interrupted_jobs_failed()
+    ARTIFACTS.cleanup_expired()
+    yield
+
+
+app = FastAPI(
+    title="VisionMesh AI Gateway",
+    version="0.5.0",
+    description="Central gateway: health, registry, image & async video jobs, opaque artifacts.",
+    lifespan=lifespan,
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://127.0.0.1:3000", "http://localhost:3000"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
 
 
 def _error_response(status_code: int, code: str, message: str, retryable: bool = False) -> JSONResponse:
@@ -287,6 +309,69 @@ async def infer_image(
         total_latency_ms=total_ms,
         results=results,
     )
+
+
+@app.post("/api/v1/inference/video", status_code=202)
+async def infer_video(
+    file: UploadFile = File(...),
+    models: List[str] = Form(...),
+):
+    try:
+        selected_ids = _parse_model_list(models)
+    except ValueError as exc:
+        return _error_response(400, "INVALID_SELECTION", str(exc), retryable=False)
+
+    if JOBS.has_active_job():
+        return _error_response(
+            429,
+            "VIDEO_QUEUE_FULL",
+            "Another video job is already active (limit: 1). Retry after it finishes.",
+            retryable=True,
+        )
+
+    raw = await file.read()
+    try:
+        validate_video_bytes(raw, max_bytes=settings.max_video_bytes)
+    except MediaValidationError as exc:
+        return _error_response(exc.status_code, exc.code, exc.message, retryable=False)
+
+    ARTIFACTS.save(raw, "video/mp4", prefix="art_vid_in")
+    job = JOBS.create_job(
+        model_ids=[m.value for m in selected_ids],
+        sampled_fps=settings.video_sampled_fps,
+    )
+    return JSONResponse(
+        status_code=202,
+        content={
+            "job_id": job.job_id,
+            "status": job.status.value,
+            "sampled_fps": job.sampled_fps,
+            "poll_url": f"/api/v1/jobs/{job.job_id}",
+        },
+    )
+
+
+@app.get("/api/v1/jobs/{job_id}", response_model=JobStatusResponse)
+async def get_job_status(job_id: str):
+    job = JOBS.get_job(job_id)
+    if job is None:
+        return _error_response(404, "JOB_NOT_FOUND", "Video job was not found.", retryable=False)
+    return job
+
+
+@app.get("/api/v1/jobs/{job_id}/results")
+async def get_job_results(job_id: str):
+    job = JOBS.get_job(job_id)
+    if job is None:
+        return _error_response(404, "JOB_NOT_FOUND", "Video job was not found.", retryable=False)
+    if job.status in (JobState.QUEUED, JobState.RUNNING):
+        return _error_response(
+            409,
+            "JOB_NOT_FINISHED",
+            "Video job is still processing. Continue polling /api/v1/jobs/{id}.",
+            retryable=True,
+        )
+    return JOBS.get_results(job_id)
 
 
 @app.get("/api/v1/artifacts/{artifact_id}")

@@ -102,3 +102,26 @@ def validate_image_bytes(
         height=size[1],
         size_bytes=size_bytes,
     )
+
+
+def validate_video_bytes(data: bytes, max_bytes: int) -> None:
+    """Validate bounded short MP4 upload via size cap (413) and ftyp signature (415)."""
+    if not data:
+        raise MediaValidationError(
+            status_code=422,
+            code="CORRUPT_MEDIA",
+            message="Uploaded video file is empty.",
+        )
+    if len(data) > max_bytes:
+        raise MediaValidationError(
+            status_code=413,
+            code="PAYLOAD_TOO_LARGE",
+            message=f"Video exceeds maximum allowed size of {max_bytes} bytes.",
+        )
+    # ISO BMFF MP4 container starts with 4-byte box size followed by 'ftyp'
+    if len(data) < 12 or data[4:8] != b"ftyp":
+        raise MediaValidationError(
+            status_code=415,
+            code="UNSUPPORTED_MEDIA_TYPE",
+            message="Only MP4 videos are accepted.",
+        )

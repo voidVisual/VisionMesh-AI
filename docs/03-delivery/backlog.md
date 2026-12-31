@@ -19,9 +19,9 @@ Proposed work derived from PRD. P0 is subject to scope approval. No item is Done
 | VM-013 | S4 | P0 | Classification service | FR-013,015–017,022 | Done |
 | VM-014 | S4 | P0 | OBB service and rotated visualization | FR-014,015–017,022 | Done |
 | VM-015 | S4 | P0 | Five-model registry and health UI | FR-019,026,035 | Done |
-| VM-016 | S5 | P0 | Bounded video job lifecycle | FR-002,023,033; NFR-005–006 | Not started |
-| VM-017 | S5 | P0 | Comparison, JSON and timing UI | FR-024–027 | Not started |
-| VM-018 | S5 | P0 | Opaque artifact retrieval and cleanup | FR-032,034; NFR-006,013 | Not started |
+| VM-016 | S5 | P0 | Bounded video job lifecycle | FR-002,023,033; NFR-005–006 | Done |
+| VM-017 | S5 | P0 | Comparison, JSON and timing UI | FR-024–027 | Done |
+| VM-018 | S5 | P0 | Opaque artifact retrieval and cleanup | FR-032,034; NFR-006,013 | Done |
 | VM-019 | S6 | P0 | Compose health, limits, private network | NFR-002–003,006–011,015 | Not started |
 | VM-020 | S6 | P0 | Timeout, overload, crash and restart tests | FR-028–029; NFR-003–006,010 | Not started |
 | VM-021 | S7 | P0 | Approve data manifests and evaluate five tasks | NFR-008,014,016 | Blocked |

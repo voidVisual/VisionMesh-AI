@@ -42,3 +42,13 @@ def test_expired_artifact_returns_none_and_cleans_up(tmp_path):
     time.sleep(0.05)
     assert store.get(art_id) is None
     assert list(tmp_path.glob("*")) == []
+
+
+def test_cleanup_expired_purges_all_stale_files(tmp_path):
+    store = LocalArtifactStore(tmp_path, ttl_seconds=0)
+    store.save(b"one", "image/jpeg")
+    store.save(b"two", "image/png")
+    time.sleep(0.05)
+    removed = store.cleanup_expired()
+    assert removed == 2
+    assert list(tmp_path.glob("*")) == []
