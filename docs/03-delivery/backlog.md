@@ -27,8 +27,8 @@ Proposed work derived from PRD. P0 is subject to scope approval. No item is Done
 | VM-021 | S7 | P0 | Approve data manifests and evaluate five tasks | NFR-008,014,016 | In progress |
 | VM-022 | S7 | P0 | Benchmark sequential, parallel and concurrent load | NFR-004–006 | Done |
 | VM-023 | S7 | P0 | Document three bottlenecks/failure cases | NFR-010,014,016 | Done |
-| VM-024 | S8 | P0 | Regression and requirement traceability audit | Approved P0 | Not started |
-| VM-025 | S8 | P0 | Package setup, API, evaluation and demo handoff | NFR-015–016 | Not started |
+| VM-024 | S8 | P0 | Regression and requirement traceability audit | Approved P0 | Done |
+| VM-025 | S8 | P0 | Package setup, API, evaluation and demo handoff | NFR-015–016 | Done |
 | VM-026 | S1/S7 | P0 | Approve accuracy/latency targets after baseline | NFR-005 | Blocked |
 | VM-027 | S5 | P1 | Preview and select all | FR-005,008 | Deferred |
 | VM-028 | S5 | P1 | Threshold controls | FR-030–031 | Deferred |

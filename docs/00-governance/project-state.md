@@ -1,9 +1,9 @@
 # VisionMesh AI project state
 
 As of: 2026-12-31  
-Overall state: Discovery and planning  
-Current sprint: S7 Evidence & Failure Analysis (`v0.7.0`) — Complete (harnesses & docs)  
-Release: `v0.7.0` (preceded by `v0.6.0`–`v0.1.0`)
+Overall state: v1.0.0 Release handoff complete (code, tests, docs, harnesses)  
+Current sprint: S8 Release (`v1.0.0`) — Complete  
+Release: **`v1.0.0`** (tagged & pushed on GitHub; preceded by `v0.7.0`–`v0.1.0`)
 
 ## Verified baseline
 
@@ -15,7 +15,7 @@ Release: `v0.7.0` (preceded by `v0.6.0`–`v0.1.0`)
 | Model artifacts and datasets | Reference repo available (no weights) | Local `C:\Users\omgho\OneDrive\Desktop\ultralytics` verified (YOLO11 & YOLO26 configs, 54 dataset YAMLs, `bus.jpg`/`zidane.jpg`, Dockerfiles, ONNXRuntime examples); no `.pt`/`.onnx` weights verified |
 | Tests, benchmarks and evaluation | S1–S7 tests passing + eval/bench harnesses ready | `tests/unit` (**57**) + 5 service suites (**2 each**) = **67 passed**; `scripts/{evaluate_models,benchmark}.py` & `failure-analysis.md` ready |
 | Deployment | Hardened Compose config ready | `docker-compose.yml` (`healthcheck`, `mem_limit`, `cpus`, `internal: true`); Docker CLI not yet on local host |
-| Schedule | Estimate only | Eight three-working-day mini-sprints proposed; capacity and kickoff unknown |
+| Schedule | S1–S8 delivered | Eight sprint reports (`S1.md`–`S8.md`) and GitHub release tags `v0.1.0`–`v1.0.0` |
 
 This is a workspace baseline, not a claim that work does not exist elsewhere.
 
