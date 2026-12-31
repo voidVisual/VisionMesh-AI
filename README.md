@@ -10,7 +10,7 @@
 [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-voidvisual-2496ED?style=flat-square&logo=docker&logoColor=white)](https://hub.docker.com/u/voidvisual)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-dc0000?style=flat-square)](docs/00-governance/decisions-and-blockers.md)
 
-**[▶ Watch Demo Video](https://drive.google.com/file/d/190tjeZiN4bnAhupGxrwSKItsRJgXSueK/view?usp=sharing)** · **[Live EC2 Demo](http://13.203.67.224)** · **[API Docs](http://13.203.67.224/docs)** · **[Evaluation Report](docs/04-models/evaluation-report.md)**
+**[▶ Watch Demo Video](https://drive.google.com/file/d/190tjeZiN4bnAhupGxrwSKItsRJgXSueK/view?usp=sharing)** · **[Local Setup Guide](#quick-start--local-desktop-setup-guide)** · **[Sample Test Media](#sample-testing-images--videos)** · **[Evaluation Report](docs/04-models/evaluation-report.md)**
 
 </div>
 
@@ -60,37 +60,53 @@ flowchart LR
 
 ---
 
-## Quick Start — Installation & Setup
+## Quick Start — Local Desktop Setup Guide
 
-### Option A: One-Command Showcase Launch (Recommended — Zero Setup)
+**Prerequisites (Windows / macOS / Linux):**
+- **Docker Desktop** installed and running (with Compose v2 enabled)
+- **Memory:** ~8 GB free RAM recommended for all 7 containers (`~1.64 GiB` baseline on `YOLO11n`, higher under load on `YOLO26s`)
+- **Disk:** ~15 GB free space for container images and temporary artifacts
+
+### Option A: One-Command Desktop Launch via Docker Hub (Recommended — Zero Code Setup)
 Pull all **7 self-contained images** from Docker Hub (**YOLO26s weights already baked in** — no manual downloads or Python setup required):
 
 ```bash
+# 1. Create a folder and download the Hub compose file
+mkdir visionmesh-ai && cd visionmesh-ai
 curl -O https://raw.githubusercontent.com/voidVisual/VisionMesh-AI/main/docker-compose.hub.yml
+
+# 2. Pull images and start all 7 containers
 docker compose -f docker-compose.hub.yml up -d
+
+# 3. Verify all 5 model services report ready: true (allow ~15-30s on first start)
+curl http://127.0.0.1:8000/api/v1/models/health
 ```
 
+Open in your browser:
 - **Frontend UI:** `http://127.0.0.1:3000`
 - **API Docs (Swagger):** `http://127.0.0.1:8000/docs`
 - **Models Health:** `http://127.0.0.1:8000/api/v1/models/health`
 
-To stop: `docker compose -f docker-compose.hub.yml down`
+Stop and clean up containers:
+```bash
+docker compose -f docker-compose.hub.yml down
+```
 
 ---
 
 ### Option B: Local Developer Setup (Build from Source)
 
-**Prerequisites:** Docker Desktop (or Docker Engine + Compose v2), Git, ~8 GB free RAM recommended.
+**Additional prerequisite:** Git (and Python 3.9+ if running local unit tests or benchmark scripts).
 
 ```bash
 # 1. Clone the repository
 git clone https://github.com/voidVisual/VisionMesh-AI.git
 cd VisionMesh-AI
 
-# 2. Configure environment
+# 2. Configure environment variables
 cp .env.example .env
 
-# 3. Download YOLO26s weights into ./models (offline read-only mount)
+# 3. Download YOLO26s weights into ./models (mounted read-only offline)
 mkdir -p models
 curl -L -o models/yolo26s.pt https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s.pt
 curl -L -o models/yolo26s-seg.pt https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s-seg.pt
@@ -101,9 +117,12 @@ curl -L -o models/yolo26s-obb.pt https://github.com/ultralytics/assets/releases/
 # 4. Build and launch all 7 containers
 docker compose up --build -d
 
-# 5. Verify all 5 models are ready
+# 5. Check container status and confirm all 5 models are ready
+docker compose ps
 curl http://127.0.0.1:8000/api/v1/models/health
 ```
+
+> **Windows PowerShell tip:** Replace `cp` with `Copy-Item .env.example .env` and use `curl.exe` instead of `curl` (PowerShell aliases `curl` to `Invoke-WebRequest`).
 
 ---
 
@@ -118,7 +137,38 @@ terraform -chdir="infra" apply
 
 Tear down anytime: `terraform -chdir="infra" destroy`
 
-**Current showcase deployment:** `http://13.203.67.224` (UI on `:80` & `:3000`, API docs on `/docs`).
+---
+
+## Sample Testing Images & Videos
+
+Use these sample fixtures to test image and video inference immediately after starting the app at `http://127.0.0.1:3000`:
+
+### Sample Images (Included in Repository)
+| File Path | Size | Recommended Tasks |
+|---|---:|---|
+| `tests/fixtures/bus.jpg` | `134 KB` | Detection, Segmentation, Pose, Classification *(street scene; OBB validly returns 0 aerial objects)* |
+| `tests/fixtures/zidane.jpg` | `49 KB` | Detection, Segmentation, Pose, Classification *(2 persons + tie)* |
+
+### Sample Videos (Download for Local Video Mode Testing)
+*(Raw MP4 files are not committed to Git to keep the repository lightweight. Download them into `tests/fixtures/videos/` for local testing:)*
+
+| Local Path | Size | Resolution / FPS / Duration | Source |
+|---|---:|---|---|
+| `tests/fixtures/videos/people-detection.mp4` | `5.23 MB` | `768×432` · `12 FPS` · `49.7 s` | `intel-iot-devkit/sample-videos` |
+| `tests/fixtures/videos/person-bicycle-car-detection.mp4` | `5.75 MB` | `768×432` · `12 FPS` · `53.9 s` | `intel-iot-devkit/sample-videos` |
+
+```bash
+mkdir -p tests/fixtures/videos
+curl -L -o tests/fixtures/videos/people-detection.mp4 \
+  https://raw.githubusercontent.com/intel-iot-devkit/sample-videos/master/people-detection.mp4
+curl -L -o tests/fixtures/videos/person-bicycle-car-detection.mp4 \
+  https://raw.githubusercontent.com/intel-iot-devkit/sample-videos/master/person-bicycle-car-detection.mp4
+```
+
+**How to test in the UI (`http://127.0.0.1:3000`):**
+1. **Image tab:** Drag & drop `tests/fixtures/bus.jpg` (or `zidane.jpg`), select 1–5 models, and click **Run inference →**.
+2. **Video (MP4) tab:** Drag & drop either downloaded `.mp4` from `tests/fixtures/videos/`, adjust **Output FPS (`1–30`)** and **Sampled frames (`5–120`)**, check the live ETA, and click **Run inference →**.
+3. **Aerial OBB tip:** To see rotated OBB boxes, upload a top-down drone/satellite image (e.g., from `dota128` in `docs/04-models/dataset-manifests.md`).
 
 ---
 
