@@ -1,0 +1,15 @@
+{
+  "gateway_url": "http://127.0.0.1:8000",
+  "models": "detect,segmentation,pose,classification,obb",
+  "concurrency": 4,
+  "wall_seconds": 3.089,
+  "summary": {
+    "requests": 12.0,
+    "errors": 0.0,
+    "error_rate_pct": 0.0,
+    "throughput_rps": 3.89,
+    "p50_ms": 973.62,
+    "p95_ms": 1051.45,
+    "p99_ms": 1078.78
+  }
+}

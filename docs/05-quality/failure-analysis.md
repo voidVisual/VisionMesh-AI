@@ -22,3 +22,15 @@ Three verified architectural bottlenecks / failure modes documented from code in
 - **Root cause:** Domain shift (top-down aerial vs eye-level camera) and starter-dataset split reuse.
 - **Impact:** Users may misinterpret empty OBB outputs as a bug; evaluators may overstate model generalization if `coco128` metrics are presented as unbiased validation scores.
 - **Mitigation:** UI explicitly distinguishes valid empty predictions (`status: "ok"`, `0 predictions`) from failures (implemented in `services/frontend/` & `services/obb/`). `docs/04-models/dataset-manifests.md` explicitly flags `coco128` as smoke/baseline only and requires held-out splits for final quality claims.
+
+## FA-04: Cross-container artifact index miss (`404` broken images — fixed live)
+
+- **Scenario:** During live 5-model UI testing (`238.46 ms` total), all 5 workers succeeded and wrote annotated JPEGs to `/data/artifacts/`, yet the browser showed broken images (`HTTP 404`).
+- **Root cause:** `LocalArtifactStore.get()` checked only the gateway container's in-memory `_index` dict, which had no entries for files written by sibling worker containers.
+- **Optimization / Fix:** Added safe disk fallback in `services/gateway/app/artifacts.py` (regex ID check, strict path containment, mtime TTL expiry). Verified live: `ARTIFACT_HTTP=200` + regression test added (`58 passed`).
+
+## FA-05: CPU contention & burst backpressure (`BM-003` vs `BM-004` vs `BM-005`)
+
+- **Scenario:** Under `BM-005` (4 concurrent users × 5 models = 20 simultaneous inferences on CPU), p50 latency jumped **`3.57×`** (`272.78 ms` → `973.62 ms`) while throughput plateaued (`3.54` → `3.89 req/s`). Under `BM-004` (5 users), `11/15` requests returned `429 CAPACITY_EXCEEDED`.
+- **Root cause:** Shared host CPU cores saturated by 5 concurrent PyTorch workers; `MAX_INFLIGHT_REQUESTS=4` intentionally shed burst traffic to prevent OOM/thrashing.
+- **Optimization:** Enable CUDA GPU override on the host `RTX 4050 6 GB`, benchmark ONNXRuntime CPU (`ADR-006`), or introduce request queuing / horizontal worker scaling with measured concurrency limits.

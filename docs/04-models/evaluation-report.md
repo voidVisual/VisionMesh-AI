@@ -41,10 +41,18 @@ Raw machine-readable output: [eval-report.json](../05-quality/evidence/eval/eval
 | Pose | `2 × 2` | `14` | `183` | `0` | `100.00%` | [pose/confusion_matrix.svg](../05-quality/evidence/eval/pose/confusion_matrix.svg) |
 | OBB | `16 × 16` | `2,014` | `1,521` | `29` | `98.58%` | [obb/confusion_matrix.svg](../05-quality/evidence/eval/obb/confusion_matrix.svg) |
 
-## 4. Live Docker latency & memory (`7/7 containers`, `5/5 models ready`)
+## 4. Live Docker benchmark comparison (`7/7 containers`, `5/5 models ready`)
 
-- **5-model parallel fan-out on `tests/fixtures/bus.jpg`:** **`530.6 ms` total** (vs ~1,733 ms sequential → **~3.2× parallel speedup**)
-  - `detect`: `357.57 ms` · `segmentation`: `397.10 ms` · `pose`: `4 persons × 17 COCO keypoints` · `classification`: `187.02 ms` (`minibus 0.57`) · `obb`: `442.52 ms` (`tennis court 0.49` aerial false positive on street photo)
-- **`BM-001` warm single (`detect`, 10 reqs):** `p50 = 97.84 ms`, `p95 = 106.48 ms`, `p99 = 107.10 ms`, **`9.04 req/s`**, `0%` errors ([bm-001-detect-cpu.json](../05-quality/evidence/bm-001-detect-cpu.json))
-- **`BM-004` burst (`detect`, 5u / 15 reqs):** `p50 = 262.71 ms`, `p95 = 368.59 ms`, `p99 = 378.03 ms`, `11/15` rejected with `429` backpressure verifying `MAX_INFLIGHT_REQUESTS=4` ([bm-004-detect-5u-cpu.json](../05-quality/evidence/bm-004-detect-5u-cpu.json))
-- **Combined live RAM across all 7 containers:** **`~1.64 GiB`** / `7.63 GiB` (`frontend` 16.0 MiB, `gateway` 60.8 MiB, `detect` 292.3 MiB, `pose` 285.8 MiB, `segmentation` 297.8 MiB, `obb` 317.4 MiB, `classification` 373.6 MiB).
+Fixture: `tests/fixtures/bus.jpg` (137 KB) • CPU inside Docker Desktop (`13th Gen Intel Core i7-13620H`, `16 CPUs`, `7.63 GiB RAM`)
+
+| ID | Scenario | Concurrency | Reqs | Errors | Throughput (req/s) | Model Inf/s | p50 | p95 | p99 | Evidence |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **`BM-001`** | 1 model (`detect`) | 1 | 10 | `0%` | **`9.04`** | `9.04` | **`97.84 ms`** | **`106.48 ms`** | `107.10 ms` | [bm-001-detect-cpu.json](../05-quality/evidence/bm-001-detect-cpu.json) |
+| **`BM-002`** | 5 models **sequential** | 1 | 5 | `0%` | `~1.28` | `~6.39` | **`782.99 ms`** (avg) | — | `1105.68 ms` (max) | Measured live |
+| **`BM-003`** | 5 models **parallel** | 1 | 10 | `0%` | **`3.54`** | `17.70` | **`272.78 ms`** | **`290.03 ms`** | `294.19 ms` | [bm-003-5model-parallel-1u.json](../05-quality/evidence/bm-003-5model-parallel-1u.json) |
+| **`BM-004`** | 1 model burst (`>4` cap) | 5 | 15 | `73.33%` (`429`) | **`32.30`** | — | **`262.71 ms`** | **`368.59 ms`** | `378.03 ms` | [bm-004-detect-5u-cpu.json](../05-quality/evidence/bm-004-detect-5u-cpu.json) |
+| **`BM-005`** | 5 models **parallel** | 4 | 12 | `0%` | **`3.89`** | **`19.45`** | **`973.62 ms`** | **`1051.45 ms`** | `1078.78 ms` | [bm-005-5model-parallel-4u.json](../05-quality/evidence/bm-005-5model-parallel-4u.json) |
+
+- **Measured parallel speedup (`BM-002` vs `BM-003`):** `782.99 / 272.78` = **`2.87×` faster latency** with parallel fan-out.
+- **CPU contention under load (`BM-003` → `BM-005`):** 4 concurrent users across 5 CPU workers (`20` concurrent inferences) keeps `0%` errors and raises total inference throughput from `17.70` to **`19.45 inf/s`**, while p50 latency increases **`3.57×`** (`272.78 ms` → `973.62 ms`).
+- **Combined live RAM across all 7 containers:** **`~1.64 GiB`** / `7.63 GiB`.
