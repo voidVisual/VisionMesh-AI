@@ -6,6 +6,12 @@ Multi-model computer vision inference platform serving five independent YOLO ser
 **Interactive Phase 1 Architecture & API Portal:** `docs/phase-1/index.html`  
 **Delivery Source of Truth:** `docs/README.md`
 
+## Product UI Concepts
+
+- [Minimal inference workspace concept](docs/phase-1/minimal-ui.html) — monochrome, responsive product flow with sample data and output showcase.
+- [Detailed product UI states](docs/phase-1/wireframes.html) — validation, progress, comparison, partial failure, JSON, video, health and mobile states.
+- [Phase 1 architecture portal](docs/phase-1/index.html) — technical design and delivery reference.
+
 ## Repository Layout
 
 - `packages/schemas/` — Shared versioned Pydantic v2 contracts (`visionmesh_schemas`)

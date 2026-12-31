@@ -35,3 +35,7 @@ This is a workspace baseline, not a claim that work does not exist elsewhere.
 ## State rules
 
 Use Not started, In progress, Blocked, Done or Deferred. Done requires verifiable evidence. Record actual dates in ISO format. Never turn proposed PRD limits into production SLOs without measurement and approval. Save sprint snapshots under docs/03-delivery/sprint-reports once work starts.
+
+## UI design update
+
+The monochrome inference workspace concept is available at docs/phase-1/minimal-ui.html. It includes a synthetic input, illustrative per-task output examples and a sample JSON envelope; it does not call the gateway or report live model results. Detailed behavior states remain in docs/phase-1/wireframes.html. The implemented frontend backlog item remains open until the actual API-connected screen meets its acceptance criteria.

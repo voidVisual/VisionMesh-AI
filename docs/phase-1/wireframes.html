@@ -6,7 +6,10 @@
   <title>VisionMesh AI — Complete UI Wireframes &amp; Error States</title>
   <link rel="stylesheet" href="styles.css" />
   <style>
-    /* Wireframe-specific minimal B&W + RGB blueprint rules */
+    /* Wireframe-specific minimal black-and-white presentation */
+    /* Keep the detailed states grayscale, including inline SVG annotations. */
+    body { background-image: none; }
+    .topbar, .sidebar, .main { filter: grayscale(1); }
     .wf-frame {
       border: 1.5px solid var(--border-strong);
       background: var(--bg);
@@ -167,6 +170,7 @@
       </div>
     </div>
     <div class="topbar-right">
+      <a class="btn btn-b" href="minimal-ui.html" style="text-decoration:none;">Open Minimal Workspace →</a>
       <a class="btn" href="index.html" style="text-decoration:none;">← Phase 1 Docs</a>
       <button class="btn" id="wfThemeToggle">Invert B/W</button>
       <button class="btn" onclick="window.print()">Print / PDF</button>
@@ -189,12 +193,12 @@
     <button class="nav-item" data-target="scr-09"><span><span class="nav-num">09</span>Empty &amp; Expired (404)</span><span class="nav-dot r"></span></button>
     <button class="nav-item" data-target="scr-10"><span><span class="nav-num">10</span>Mobile Responsive</span><span class="nav-dot"></span></button>
 
-    <div class="nav-group-label">Color Legend</div>
+    <div class="nav-group-label">Visual Key</div>
     <div class="sidebar-legend">
-      <div class="legend-row"><span class="swatch bw"></span> B&amp;W: Layout / Wireframe</div>
-      <div class="legend-row"><span class="swatch b"></span> Blue: Selected / Active / 202</div>
-      <div class="legend-row"><span class="swatch g"></span> Green: Ready / 200 OK / Valid</div>
-      <div class="legend-row"><span class="swatch r"></span> Red: Error / 4xx-5xx / Down</div>
+      <div class="legend-row"><span class="swatch bw"></span> Solid fill: Structure / labels</div>
+      <div class="legend-row"><span class="swatch" style="background:transparent;border:2px solid #000;"></span> Thick border: Active / processing</div>
+      <div class="legend-row"><span class="swatch" style="background:#fff;border:1px solid #000;"></span> Hollow box: Ready / success</div>
+      <div class="legend-row"><span class="swatch" style="background:repeating-linear-gradient(45deg,#000,#000 2px,#fff 2px,#fff 4px);border:1px dashed #000;"></span> Hatched/dashed: Error / unavailable</div>
     </div>
   </nav>
 
