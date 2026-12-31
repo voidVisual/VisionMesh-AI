@@ -1,0 +1,15 @@
+{
+  "gateway_url": "http://127.0.0.1:8000",
+  "models": "detect",
+  "concurrency": 1,
+  "wall_seconds": 1.106,
+  "summary": {
+    "requests": 10.0,
+    "errors": 0.0,
+    "error_rate_pct": 0.0,
+    "throughput_rps": 9.04,
+    "p50_ms": 97.84,
+    "p95_ms": 106.48,
+    "p99_ms": 107.1
+  }
+}

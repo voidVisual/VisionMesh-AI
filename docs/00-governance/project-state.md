@@ -1,9 +1,9 @@
 # VisionMesh AI project state
 
 As of: 2026-12-31  
-Overall state: v1.0.0 Release handoff complete (code, tests, docs, harnesses)  
-Current sprint: S8 Release (`v1.0.0`) — Complete  
-Release: **`v1.0.0`** (tagged & pushed on GitHub; preceded by `v0.7.0`–`v0.1.0`)
+Overall state: Live Docker vertical slice verified (`v1.1.0`: frontend + gateway + detect with real `yolo11n.pt`)  
+Current sprint: S9 Live Docker Verification (`v1.1.0`) — Complete  
+Release: **`v1.1.0`** (preceded by `v1.0.0`–`v0.1.0`)
 
 ## Verified baseline
 
@@ -13,8 +13,8 @@ Release: **`v1.0.0`** (tagged & pushed on GitHub; preceded by `v0.7.0`–`v0.1.0
 | Source implementation | Full MVP stack implemented (backend + frontend + video job store) | `packages/schemas/`, `services/{gateway,frontend,detect,segmentation,pose,classification,obb}/`, `tests/fixtures/{bus,zidane}.jpg` |
 | Architecture and stack | Proposed + Phase 1 portal live | `docs/phase-1/index.html` live on `http://127.0.0.1:8765/`; `ADR-001`–`ADR-006` proposed |
 | Model artifacts and datasets | Reference repo available (no weights) | Local `C:\Users\omgho\OneDrive\Desktop\ultralytics` verified (YOLO11 & YOLO26 configs, 54 dataset YAMLs, `bus.jpg`/`zidane.jpg`, Dockerfiles, ONNXRuntime examples); no `.pt`/`.onnx` weights verified |
-| Tests, benchmarks and evaluation | S1–S7 tests passing + eval/bench harnesses ready | `tests/unit` (**57**) + 5 service suites (**2 each**) = **67 passed**; `scripts/{evaluate_models,benchmark}.py` & `failure-analysis.md` ready |
-| Deployment | Hardened Compose config ready | `docker-compose.yml` (`healthcheck`, `mem_limit`, `cpus`, `internal: true`); Docker CLI not yet on local host |
+| Tests, benchmarks and evaluation | Live Docker benchmarks + 67/67 tests | `BM-001` detect CPU: **p50 97.84 ms / p95 106.48 ms / 9.04 rps (0% err)**; `BM-004` 5u: **429 backpressure verified**; accuracy/confusion matrix still pending dataset eval |
+| Deployment | Live vertical slice running | `frontend` (15.9 MiB), `gateway` (60.4 MiB healthy), `detect` (292 MiB healthy, `/models/yolo11n.pt`) on Docker `29.10.2` |
 | Schedule | S1–S8 delivered | Eight sprint reports (`S1.md`–`S8.md`) and GitHub release tags `v0.1.0`–`v1.0.0` |
 
 This is a workspace baseline, not a claim that work does not exist elsewhere.
