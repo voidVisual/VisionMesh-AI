@@ -1,6 +1,6 @@
-# VisionMesh AI — Sprint 1 Compose skeleton (7 core services)
-# Status: PROPOSED — Docker Desktop not yet detected on local host (see docs/00-governance/project-state.md).
-# Only frontend and gateway bind to localhost loopback; all 5 model workers stay private.
+# VisionMesh AI — Hardened Docker Compose (Sprint 6 / v0.6.0)
+# Resource limits are proposed CPU baseline hypotheses pending BM-001–BM-014 measurement.
+# Security: only frontend (3000) and gateway (8000) bind to loopback 127.0.0.1; all 5 workers stay private.
 
 networks:
   visionmesh-internal:
@@ -11,17 +11,36 @@ volumes:
   visionmesh-artifacts:
   visionmesh-jobs:
 
+x-worker-defaults: &worker-defaults
+  restart: unless-stopped
+  mem_limit: 1536m
+  cpus: "1.0"
+  volumes:
+    - visionmesh-artifacts:/data/artifacts
+  networks:
+    - visionmesh-internal
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=2)"]
+    interval: 15s
+    timeout: 5s
+    retries: 3
+    start_period: 20s
+
 services:
   frontend:
     image: python:3.11-slim
+    restart: unless-stopped
     working_dir: /app
     command: ["python", "-m", "http.server", "3000", "--bind", "0.0.0.0"]
     volumes:
       - ./services/frontend:/app:ro
     ports:
       - "127.0.0.1:3000:3000"
+    mem_limit: 256m
+    cpus: "0.5"
     depends_on:
-      - gateway
+      gateway:
+        condition: service_healthy
     networks:
       - default
 
@@ -29,21 +48,37 @@ services:
     build:
       context: .
       dockerfile: services/gateway/Dockerfile
+    restart: unless-stopped
     environment:
       - MAX_IMAGE_BYTES=${MAX_IMAGE_BYTES:-10485760}
+      - MAX_IMAGE_PIXELS=${MAX_IMAGE_PIXELS:-40000000}
       - MAX_VIDEO_BYTES=${MAX_VIDEO_BYTES:-52428800}
+      - MAX_VIDEO_SECONDS=${MAX_VIDEO_SECONDS:-15}
+      - VIDEO_SAMPLED_FPS=${VIDEO_SAMPLED_FPS:-5}
       - MAX_INFLIGHT_REQUESTS=${MAX_INFLIGHT_REQUESTS:-4}
       - IMAGE_DEADLINE_SECONDS=${IMAGE_DEADLINE_SECONDS:-30}
+      - ARTIFACT_TTL_SECONDS=${ARTIFACT_TTL_SECONDS:-3600}
+      - ARTIFACT_DIR=/data/artifacts
+      - JOBS_DB_PATH=/data/jobs/jobs.sqlite3
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
       - visionmesh-artifacts:/data/artifacts
       - visionmesh-jobs:/data/jobs
+    mem_limit: 512m
+    cpus: "1.0"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=2)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     networks:
       - default
       - visionmesh-internal
 
   detect:
+    <<: *worker-defaults
     build:
       context: .
       dockerfile: services/detect/Dockerfile
@@ -52,12 +87,9 @@ services:
       - MODEL_IMGSZ=640
       - MODEL_DEVICE=${MODEL_DEVICE:-cpu}
       - ARTIFACT_DIR=/data/artifacts
-    volumes:
-      - visionmesh-artifacts:/data/artifacts
-    networks:
-      - visionmesh-internal
 
   segmentation:
+    <<: *worker-defaults
     build:
       context: .
       dockerfile: services/segmentation/Dockerfile
@@ -66,12 +98,9 @@ services:
       - MODEL_IMGSZ=640
       - MODEL_DEVICE=${MODEL_DEVICE:-cpu}
       - ARTIFACT_DIR=/data/artifacts
-    volumes:
-      - visionmesh-artifacts:/data/artifacts
-    networks:
-      - visionmesh-internal
 
   pose:
+    <<: *worker-defaults
     build:
       context: .
       dockerfile: services/pose/Dockerfile
@@ -80,12 +109,9 @@ services:
       - MODEL_IMGSZ=640
       - MODEL_DEVICE=${MODEL_DEVICE:-cpu}
       - ARTIFACT_DIR=/data/artifacts
-    volumes:
-      - visionmesh-artifacts:/data/artifacts
-    networks:
-      - visionmesh-internal
 
   classification:
+    <<: *worker-defaults
     build:
       context: .
       dockerfile: services/classification/Dockerfile
@@ -94,12 +120,9 @@ services:
       - MODEL_IMGSZ=224
       - MODEL_DEVICE=${MODEL_DEVICE:-cpu}
       - ARTIFACT_DIR=/data/artifacts
-    volumes:
-      - visionmesh-artifacts:/data/artifacts
-    networks:
-      - visionmesh-internal
 
   obb:
+    <<: *worker-defaults
     build:
       context: .
       dockerfile: services/obb/Dockerfile
@@ -108,7 +131,3 @@ services:
       - MODEL_IMGSZ=1024
       - MODEL_DEVICE=${MODEL_DEVICE:-cpu}
       - ARTIFACT_DIR=/data/artifacts
-    volumes:
-      - visionmesh-artifacts:/data/artifacts
-    networks:
-      - visionmesh-internal

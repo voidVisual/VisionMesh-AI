@@ -22,8 +22,8 @@ Proposed work derived from PRD. P0 is subject to scope approval. No item is Done
 | VM-016 | S5 | P0 | Bounded video job lifecycle | FR-002,023,033; NFR-005–006 | Done |
 | VM-017 | S5 | P0 | Comparison, JSON and timing UI | FR-024–027 | Done |
 | VM-018 | S5 | P0 | Opaque artifact retrieval and cleanup | FR-032,034; NFR-006,013 | Done |
-| VM-019 | S6 | P0 | Compose health, limits, private network | NFR-002–003,006–011,015 | Not started |
-| VM-020 | S6 | P0 | Timeout, overload, crash and restart tests | FR-028–029; NFR-003–006,010 | Not started |
+| VM-019 | S6 | P0 | Compose health, limits, private network | NFR-002–003,006–011,015 | Done |
+| VM-020 | S6 | P0 | Timeout, overload, crash and restart tests | FR-028–029; NFR-003–006,010 | Done |
 | VM-021 | S7 | P0 | Approve data manifests and evaluate five tasks | NFR-008,014,016 | Blocked |
 | VM-022 | S7 | P0 | Benchmark sequential, parallel and concurrent load | NFR-004–006 | Not started |
 | VM-023 | S7 | P0 | Document three bottlenecks/failure cases | NFR-010,014,016 | Not started |

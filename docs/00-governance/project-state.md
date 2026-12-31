@@ -2,8 +2,8 @@
 
 As of: 2026-12-31  
 Overall state: Discovery and planning  
-Current sprint: S5 Video Jobs & Frontend UI (`v0.5.0`) — Complete (code & tests)  
-Release: `v0.5.0` (preceded by `v0.4.0`, `v0.3.0`, `v0.2.0`, `v0.1.0`)
+Current sprint: S6 Resilience & Hardening (`v0.6.0`) — Complete (code & tests)  
+Release: `v0.6.0` (preceded by `v0.5.0`, `v0.4.0`, `v0.3.0`, `v0.2.0`, `v0.1.0`)
 
 ## Verified baseline
 
@@ -13,8 +13,8 @@ Release: `v0.5.0` (preceded by `v0.4.0`, `v0.3.0`, `v0.2.0`, `v0.1.0`)
 | Source implementation | Full MVP stack implemented (backend + frontend + video job store) | `packages/schemas/`, `services/{gateway,frontend,detect,segmentation,pose,classification,obb}/`, `tests/fixtures/{bus,zidane}.jpg` |
 | Architecture and stack | Proposed + Phase 1 portal live | `docs/phase-1/index.html` live on `http://127.0.0.1:8765/`; `ADR-001`–`ADR-006` proposed |
 | Model artifacts and datasets | Reference repo available (no weights) | Local `C:\Users\omgho\OneDrive\Desktop\ultralytics` verified (YOLO11 & YOLO26 configs, 54 dataset YAMLs, `bus.jpg`/`zidane.jpg`, Dockerfiles, ONNXRuntime examples); no `.pt`/`.onnx` weights verified |
-| Tests, benchmarks and evaluation | S1–S5 tests passing | `tests/unit` (**50**) + 5 service suites (**2 each**) = **60 passed** |
-| Deployment | Compose skeleton only | `docker-compose.yml` created; Docker CLI not detected on local host (`RTX 4050 6 GB`, `Python 3.9.7`, `torch 2.8.0+cpu`) |
+| Tests, benchmarks and evaluation | S1–S6 tests passing | `tests/unit` (**54**) + 5 service suites (**2 each**) = **64 passed** |
+| Deployment | Hardened Compose config ready | `docker-compose.yml` (`healthcheck`, `mem_limit`, `cpus`, `internal: true`); Docker CLI not yet on local host |
 | Schedule | Estimate only | Eight three-working-day mini-sprints proposed; capacity and kickoff unknown |
 
 This is a workspace baseline, not a claim that work does not exist elsewhere.
