@@ -160,3 +160,34 @@ def test_three_model_fanout_partial_success_on_http_500():
     assert body["results"]["segmentation"]["status"] == "error"
     assert body["results"]["segmentation"]["error"]["code"] == "SERVICE_HTTP_500"
     assert body["results"]["segmentation"]["error"]["retryable"] is True
+
+
+def test_five_model_fanout_full_success():
+    """VM-015: all five services invoked concurrently and aggregated into one envelope."""
+    bus_bytes = (FIXTURES / "bus.jpg").read_bytes()
+    called_urls = []
+
+    async def fake_post(url, **kwargs):
+        called_urls.append(str(url))
+        return httpx.Response(
+            200,
+            json={
+                "model_version": "yolo11n-variant",
+                "device": "cpu",
+                "latency_ms": 40.0,
+                "predictions": [],
+                "artifact_id": "art_ok",
+            },
+        )
+
+    with patch.object(httpx.AsyncClient, "post", new=AsyncMock(side_effect=fake_post)):
+        resp = client.post(
+            "/api/v1/inference/image",
+            files={"file": ("bus.jpg", bus_bytes, "image/jpeg")},
+            data={"models": "detect,segmentation,pose,classification,obb"},
+        )
+    assert resp.status_code == 200
+    assert len(called_urls) == 5
+    body = resp.json()
+    assert body["status"] == "ok"
+    assert set(body["results"].keys()) == {"detect", "segmentation", "pose", "classification", "obb"}

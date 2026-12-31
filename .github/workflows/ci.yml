@@ -25,5 +25,9 @@ jobs:
         run: pytest -v services/segmentation/tests
       - name: Run pose service contract tests
         run: pytest -v services/pose/tests
+      - name: Run classification service contract tests
+        run: pytest -v services/classification/tests
+      - name: Run OBB service contract tests
+        run: pytest -v services/obb/tests
       - name: Validate Compose config
         run: docker compose config -q
